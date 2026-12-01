@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Invitation" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Ce n'est pas le bon compte" %}</h1>
+  <p>
+    {% blocktranslate with email=invitation.email %}Cette invitation est destinée à {{ email }}. Déconnectez-vous puis rouvrez le lien.{% endblocktranslate %}
+  </p>
+{% endblock content %}

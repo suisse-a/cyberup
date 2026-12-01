@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Fiche client" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Fiche client" %}</h1>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">{% translate "Enregistrer" %}</button>
+  </form>
+{% endblock content %}

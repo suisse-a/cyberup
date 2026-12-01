@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     "cyberup.core",
     "cyberup.accounts",
     "cyberup.audit",
+    "cyberup.organizations",
 ]
 
 MIDDLEWARE = [
@@ -50,6 +51,7 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "cyberup.core.middleware.TenantContextMiddleware",
     "allauth.account.middleware.AccountMiddleware",
     "cyberup.accounts.middleware.IdleTimeoutMiddleware",
     "cyberup.accounts.middleware.EnforceMFAMiddleware",
@@ -119,6 +121,7 @@ MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
 MFA_TOTP_ISSUER = "CyberUp"
 MFA_PASSKEY_LOGIN_ENABLED = False  # la passkey sert de second facteur
 MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY")
+INVITATION_VALIDITY_DAYS = 7
 SESSION_IDLE_TIMEOUT = 30 * 60  # déconnexion après 30 min d'inactivité
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},

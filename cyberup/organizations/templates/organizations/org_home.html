@@ -1,0 +1,11 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ request.organization.name }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ request.organization.name }}</h1>
+  <p class="muted">
+    {% translate "Votre rôle" %} : {{ request.membership.get_role_display }} · {% translate "Statut NIS2" %} : {{ request.organization.get_nis2_status_display }}
+  </p>
+{% endblock content %}

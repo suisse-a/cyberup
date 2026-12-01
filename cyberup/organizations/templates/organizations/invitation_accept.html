@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Invitation" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% blocktranslate with org=invitation.organization.name %}Rejoindre l'espace {{ org }}{% endblocktranslate %}</h1>
+  <p>{% translate "Rôle" %} : {{ invitation.get_role_display }}</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">{% translate "Accepter l'invitation" %}</button>
+  </form>
+{% endblock content %}

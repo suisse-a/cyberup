@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Invitation" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% blocktranslate with org=invitation.organization.name %}Rejoindre l'espace {{ org }}{% endblocktranslate %}</h1>
+  <p>{% translate "Vous avez déjà un compte. Connectez-vous pour accepter l'invitation." %}</p>
+  <a href="{% url 'account_login' %}?next={{ next|urlencode }}"
+     role="button">{% translate "Se connecter" %}</a>
+{% endblock content %}

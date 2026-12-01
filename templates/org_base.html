@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% load i18n org %}
+{% block nav %}
+  <li>
+    <strong>{{ request.organization.name }}</strong>
+  </li>
+  {% if request.membership|can:"view_dashboard" %}
+    <li>
+      <a href="{% url 'organizations:home' org_slug=request.organization.slug %}">{% translate "Tableau de bord" %}</a>
+    </li>
+  {% endif %}
+  {% block org_nav %}
+  {% endblock org_nav %}
+  {% if request.membership|can:"manage_members" %}
+    <li>
+      <a href="{% url 'organizations:members' org_slug=request.organization.slug %}">{% translate "Membres" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"manage_organization" %}
+    <li>
+      <a href="{% url 'organizations:settings' org_slug=request.organization.slug %}">{% translate "Paramètres" %}</a>
+    </li>
+  {% endif %}
+{% endblock nav %}

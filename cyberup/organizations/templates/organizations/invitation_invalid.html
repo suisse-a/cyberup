@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Invitation invalide" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Lien invalide ou expiré" %}</h1>
+  <p>{% translate "Demandez une nouvelle invitation à la personne qui vous a invité." %}</p>
+{% endblock content %}
