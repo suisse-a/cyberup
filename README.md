@@ -40,7 +40,7 @@ docker compose up -d
 
 # 3. Dépendances Python et hooks Git
 uv sync
-pre-commit install --hook-type pre-commit --hook-type pre-push   # à partir de la tâche 0.3
+pre-commit install --hook-type pre-commit --hook-type pre-push
 
 # 4. Schéma de la base (avec le compte propriétaire, voir ADR 0002)
 uv run python manage.py migrate --database=owner

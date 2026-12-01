@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DJANGO_SETTINGS_MODULE: config.settings.test
+  DJANGO_SECRET_KEY: test-only-not-a-secret-ci
+  DJANGO_ALLOWED_HOSTS: localhost,testserver
+  SITE_URL: http://testserver
+  DATABASE_URL: postgres://cyberup_app:test-only-app@localhost:5432/cyberup
+  DATABASE_MIGRATE_URL: postgres://cyberup_owner:test-only-owner@localhost:5432/cyberup
+  EMAIL_URL: smtp://localhost:1025
+  DEFAULT_FROM_EMAIL: CyberUp <no-reply@localhost>
+  MFA_ENCRYPTION_KEY: test-only-mfa-key-for-ci
+  UV_FROZEN: "1"
+
+jobs:
+  qualite:
+    name: Lint, format, types
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - run: uv sync
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run djlint --check templates cyberup
+      - run: uv run djlint --lint templates cyberup
+      - run: uv run mypy .
+      - run: uv run python manage.py makemigrations --check --dry-run
+
+  tests:
+    name: Tests (PostgreSQL 18)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: cyberup
+          POSTGRES_USER: cyberup_owner
+          POSTGRES_PASSWORD: test-only-owner
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cyberup_owner"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - name: Créer le compte applicatif (comme deploy/dev/initdb)
+        env:
+          PGPASSWORD: test-only-owner
+        run: |
+          psql -h localhost -U cyberup_owner -d cyberup -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE cyberup_app LOGIN PASSWORD 'test-only-app' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;"
+      - run: uv sync
+      - name: Vérification de sécurité des réglages de production
+        env:
+          DJANGO_SETTINGS_MODULE: config.settings.prod
+        run: uv run python manage.py check --deploy --fail-level ERROR
+      - run: uv run pytest --cov --cov-report=term-missing
+
+  securite:
+    name: Analyses de sécurité (SCA, SAST, secrets)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - name: SCA, vulnérabilités des dépendances (pip-audit)
+        run: |
+          uv export --no-hashes --no-emit-project --format requirements-txt > /tmp/requirements.txt
+          uvx pip-audit --strict -r /tmp/requirements.txt
+      - name: SAST (Semgrep CE)
+        run: uvx semgrep scan --config p/python --config p/django --error --metrics off
+      - name: Secrets (Gitleaks)
+        run: |
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.30.1 \
+            git /repo --config /repo/.gitleaks.toml --redact --verbose

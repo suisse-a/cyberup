@@ -1,0 +1,8 @@
+# Configuration Gitleaks : règles par défaut + exceptions documentées.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Valeurs factices de développement et de test"
+paths = ['''\.env\.example$''', '''uv\.lock$''']
+regexes = ['''dev-only-[a-z-]+''', '''test-only-[a-z-]+''']
