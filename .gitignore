@@ -1,0 +1,52 @@
+# --- Secrets et configuration locale ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.kdbx
+
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+build/
+dist/
+
+# --- Outils ---
+.ruff_cache/
+.mypy_cache/
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+coverage.xml
+
+# --- Django ---
+/staticfiles/
+/media/
+*.log
+
+# --- Playwright ---
+test-results/
+playwright-report/
+playwright/.cache/
+
+# --- Sauvegardes et exports (jamais de données client dans Git) ---
+backups/
+*.dump
+*.sql.gz
+*.backup
+
+# --- Éditeurs et systèmes ---
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db
+
+# --- Assistants IA : réglages personnels ---
+.claude/settings.local.json

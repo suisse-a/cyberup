@@ -1,0 +1,37 @@
+# Services de DÉVELOPPEMENT local uniquement (pas pour la production).
+# Django tourne sur la machine avec `uv run python manage.py runserver`.
+# Les valeurs viennent du fichier .env (voir .env.example).
+
+name: cyberup-dev
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:?à définir dans .env}
+      POSTGRES_USER: ${POSTGRES_OWNER_USER:?à définir dans .env}
+      POSTGRES_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?à définir dans .env}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?à définir dans .env}
+    ports:
+      - "127.0.0.1:5432:5432"   # exposé sur la machine locale seulement
+    volumes:
+      # PostgreSQL 18+ : le volume se monte sur /var/lib/postgresql
+      - pgdata:/var/lib/postgresql
+      # Crée le compte applicatif soumis au RLS au premier démarrage
+      - ./deploy/dev/initdb:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  mail:
+    image: axllent/mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:1025:1025"   # SMTP
+      - "127.0.0.1:8025:8025"   # interface web
+
+volumes:
+  pgdata:
