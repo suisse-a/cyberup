@@ -1,5 +1,7 @@
+from django.contrib.auth.decorators import login_required
 from django.db import connection
-from django.http import HttpRequest, JsonResponse
+from django.http import HttpRequest, HttpResponse, JsonResponse
+from django.shortcuts import render
 from django.views.decorators.http import require_GET
 
 
@@ -12,3 +14,8 @@ def health(request: HttpRequest) -> JsonResponse:
     except Exception:  # noqa: BLE001 - toute erreur de base = service indisponible
         return JsonResponse({"status": "indisponible"}, status=503)
     return JsonResponse({"status": "ok"})
+
+
+@login_required
+def home(request: HttpRequest) -> HttpResponse:
+    return render(request, "core/home.html")
