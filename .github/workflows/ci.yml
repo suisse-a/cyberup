@@ -73,6 +73,35 @@ jobs:
         run: uv run python manage.py check --deploy --fail-level ERROR
       - run: uv run pytest --cov --cov-report=term-missing
 
+  e2e:
+    name: Tests de bout en bout (Playwright)
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_DB: cyberup
+          POSTGRES_USER: cyberup_owner
+          POSTGRES_PASSWORD: test-only-owner
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U cyberup_owner"
+          --health-interval 5s --health-timeout 3s --health-retries 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d  # v10.4.0
+      - name: Créer le compte applicatif
+        env:
+          PGPASSWORD: test-only-owner
+        run: |
+          psql -h localhost -U cyberup_owner -d cyberup -v ON_ERROR_STOP=1 \
+            -c "CREATE ROLE cyberup_app LOGIN PASSWORD 'test-only-app' NOSUPERUSER NOCREATEDB NOCREATEROLE NOBYPASSRLS;"
+      - run: uv sync
+      - run: uv run playwright install --with-deps chromium
+      - run: uv run pytest -m e2e tests/e2e
+
   securite:
     name: Analyses de sécurité (SCA, SAST, secrets)
     runs-on: ubuntu-latest

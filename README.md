@@ -59,7 +59,7 @@ uv run python manage.py runserver
 
 ```bash
 uv run pytest                          # tests unitaires et d'intégration
-uv run pytest tests/e2e                # tests de bout en bout (Playwright)
+uv run pytest -m e2e tests/e2e                # tests de bout en bout (Playwright)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
 pre-commit run --all-files             # toutes les vérifications locales

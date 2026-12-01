@@ -55,7 +55,7 @@ uv sync                                           # dépendances
 uv run python manage.py migrate --database=owner  # migrations
 uv run python manage.py runserver                 # application
 uv run pytest                                     # tests (sur PostgreSQL, jamais SQLite)
-uv run pytest tests/e2e                           # Playwright
+uv run pytest -m e2e tests/e2e                           # Playwright
 uv run ruff check . && uv run ruff format .
 uv run mypy .
 ```

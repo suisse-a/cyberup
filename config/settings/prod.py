@@ -11,3 +11,4 @@ CSRF_COOKIE_NAME = "__Host-csrftoken"
 SECURE_HSTS_SECONDS = 60 * 60 * 24 * 365
 SECURE_HSTS_INCLUDE_SUBDOMAINS = True
 SECURE_HSTS_PRELOAD = False  # à activer une fois le domaine stabilisé
+AUDIT_TRUST_X_FORWARDED_FOR = True  # Caddy ajoute X-Forwarded-For

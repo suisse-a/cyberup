@@ -31,9 +31,13 @@ INSTALLED_APPS = [
     "django.contrib.sessions",
     "django.contrib.messages",
     "django.contrib.staticfiles",
+    "allauth",
+    "allauth.account",
+    "allauth.mfa",
     # CyberUp
     "cyberup.core",
     "cyberup.accounts",
+    "cyberup.audit",
 ]
 
 MIDDLEWARE = [
@@ -46,6 +50,9 @@ MIDDLEWARE = [
     "django.contrib.auth.middleware.AuthenticationMiddleware",
     "django.contrib.messages.middleware.MessageMiddleware",
     "django.middleware.clickjacking.XFrameOptionsMiddleware",
+    "allauth.account.middleware.AccountMiddleware",
+    "cyberup.accounts.middleware.IdleTimeoutMiddleware",
+    "cyberup.accounts.middleware.EnforceMFAMiddleware",
 ]
 
 ROOT_URLCONF = "config.urls"
@@ -80,8 +87,39 @@ DB_APP_ROLE = env("DB_APP_ROLE", default="cyberup_app")
 
 DEFAULT_AUTO_FIELD = "django.db.models.BigAutoField"  # nos modèles utilisent UUIDv7
 
-# --- Authentification ---
+# --- Authentification (django-allauth, ADR 0003) ---
 AUTH_USER_MODEL = "accounts.User"
+AUTHENTICATION_BACKENDS = [
+    "django.contrib.auth.backends.ModelBackend",
+    "allauth.account.auth_backends.AuthenticationBackend",
+]
+LOGIN_URL = "account_login"
+LOGIN_REDIRECT_URL = "home"
+ACCOUNT_ADAPTER = "cyberup.accounts.adapters.AccountAdapter"
+ACCOUNT_LOGIN_METHODS = {"email"}
+ACCOUNT_SIGNUP_FIELDS = ["email*", "password1*", "password2*"]
+ACCOUNT_USER_MODEL_USERNAME_FIELD = None
+ACCOUNT_EMAIL_VERIFICATION = "none"  # l'e-mail est vérifié par le lien d'invitation
+ACCOUNT_UNIQUE_EMAIL = True
+ACCOUNT_SESSION_REMEMBER = False
+ACCOUNT_LOGOUT_ON_GET = False
+ACCOUNT_LOGOUT_ON_PASSWORD_CHANGE = True
+ACCOUNT_LOGIN_ON_PASSWORD_RESET = False
+ACCOUNT_PREVENT_ENUMERATION = True
+ACCOUNT_REAUTHENTICATION_TIMEOUT = 300  # nouvelle authentification avant action sensible
+ACCOUNT_EMAIL_SUBJECT_PREFIX = "[CyberUp] "
+ACCOUNT_RATE_LIMITS = {
+    "login": "30/m/ip",
+    "login_failed": "5/5m/key,20/5m/ip",
+    "reset_password": "5/m/ip,3/15m/key",
+    "reauthenticate": "5/5m/user",
+}
+MFA_ADAPTER = "cyberup.accounts.adapters.MFAAdapter"
+MFA_SUPPORTED_TYPES = ["totp", "recovery_codes", "webauthn"]
+MFA_TOTP_ISSUER = "CyberUp"
+MFA_PASSKEY_LOGIN_ENABLED = False  # la passkey sert de second facteur
+MFA_ENCRYPTION_KEY = env("MFA_ENCRYPTION_KEY")
+SESSION_IDLE_TIMEOUT = 30 * 60  # déconnexion après 30 min d'inactivité
 AUTH_PASSWORD_VALIDATORS = [
     {"NAME": "django.contrib.auth.password_validation.UserAttributeSimilarityValidator"},
     {
@@ -95,7 +133,7 @@ AUTH_PASSWORD_VALIDATORS = [
 # --- Sessions et cookies ---
 SESSION_COOKIE_HTTPONLY = True
 SESSION_COOKIE_SAMESITE = "Lax"
-SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 h maximum
+SESSION_COOKIE_AGE = 60 * 60 * 8  # 8 h maximum, même actif
 SESSION_EXPIRE_AT_BROWSER_CLOSE = True
 CSRF_COOKIE_HTTPONLY = True
 CSRF_COOKIE_SAMESITE = "Lax"
