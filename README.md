@@ -44,6 +44,7 @@ pre-commit install --hook-type pre-commit --hook-type pre-push
 
 # 4. Schéma de la base (avec le compte propriétaire, voir ADR 0002)
 uv run python manage.py migrate --database=owner
+uv run python manage.py load_frameworks      # référentiels de content/frameworks/
 
 # 5. Lancer l'application
 uv run python manage.py runserver
@@ -62,7 +63,8 @@ uv run pytest                          # tests unitaires et d'intégration
 uv run pytest -m e2e tests/e2e                # tests de bout en bout (Playwright)
 uv run ruff check . && uv run ruff format --check .
 uv run mypy .
-pre-commit run --all-files             # toutes les vérifications locales
+pre-commit run --all-files             # hooks locaux
+./scripts/verifier.sh --e2e            # mêmes vérifications que la CI
 ```
 
 ## Organisation du dépôt

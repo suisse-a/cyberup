@@ -1,0 +1,62 @@
+{% load i18n %}
+<tr id="req-{{ req.pk }}">
+  <td>
+    <strong>{{ req.ref }}</strong>
+  </td>
+  <td>
+    {{ req.text }}
+    {% if req.guidance %}
+      <br>
+      <small class="muted">{{ req.guidance }}</small>
+    {% endif %}
+  </td>
+  <td>
+    {% if can_edit %}
+      <form method="post"
+            action="{% url 'assessments:answer' org_slug=request.organization.slug pk=assessment.pk req_pk=req.pk %}"
+            hx-post="{% url 'assessments:answer' org_slug=request.organization.slug pk=assessment.pk req_pk=req.pk %}"
+            hx-trigger="change"
+            hx-target="#req-{{ req.pk }}"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <select name="value" aria-label="{% translate 'Réponse' %}">
+          <option value="" {% if not answer %}selected{% endif %}>—</option>
+          {% for value, label in req.choices %}
+            <option value="{{ value }}"
+                    {% if answer and answer.value == value and not answer.not_applicable %}selected{% endif %}>
+              {{ label }}
+            </option>
+          {% endfor %}
+          <option value="na" {% if answer.not_applicable %}selected{% endif %}>{% translate "Non applicable" %}</option>
+        </select>
+        <input type="text"
+               name="comment"
+               value="{{ answer.comment|default:'' }}"
+               placeholder="{% translate 'Commentaire' %}"
+               aria-label="{% translate 'Commentaire' %}">
+        <noscript>
+          <button type="submit">{% translate "Enregistrer" %}</button>
+        </noscript>
+        {% if saved %}
+          <small class="muted">{% translate "Enregistré" %}</small>
+        {% endif %}
+      </form>
+    {% else %}
+      {% if answer.not_applicable %}
+        {% translate "Non applicable" %}
+      {% elif answer %}
+        {% for value, label in req.choices %}
+          {% if answer.value == value %}{{ label }}{% endif %}
+        {% endfor %}
+      {% else %}
+        <span class="muted">—</span>
+      {% endif %}
+      {% if answer.comment %}
+        <br>
+        <small class="muted">{{ answer.comment }}</small>
+      {% endif %}
+    {% endif %}
+  </td>
+  {% block gap_actions %}
+  {% endblock gap_actions %}
+</tr>

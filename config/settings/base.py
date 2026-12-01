@@ -39,6 +39,8 @@ INSTALLED_APPS = [
     "cyberup.accounts",
     "cyberup.audit",
     "cyberup.organizations",
+    "cyberup.frameworks",
+    "cyberup.assessments",
 ]
 
 MIDDLEWARE = [

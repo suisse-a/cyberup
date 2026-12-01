@@ -1,0 +1,149 @@
+# Questionnaire de maturité cyber CyberUp, version 1.
+# Contenu propriétaire CyberUp. À relire et ajuster par le consultant avant usage client.
+# Échelle : 0 inexistant · 1 initial · 2 partiel · 3 défini · 4 maîtrisé · 5 optimisé.
+code: maturite-cyberup
+version: "1"
+name: Maturité cyber CyberUp
+kind: maturity
+answer_type: scale_0_5
+source: CyberUp
+license: Propriétaire CyberUp
+description: >
+  Évaluation de la maturité en cybersécurité d'une PME industrielle, en 11 thèmes,
+  inspirée du guide d'hygiène informatique de l'ANSSI, de l'ISO 27001 et de l'IEC 62443.
+
+sections:
+  - name: Gouvernance et pilotage
+    requirements:
+      - ref: GOV-01
+        text: Une personne est désignée responsable de la cybersécurité, avec du temps et un mandat de la direction.
+        guidance: RSSI interne, référent cyber ou RSSI externalisé. Le mandat est écrit.
+        weight: 2
+      - ref: GOV-02
+        text: La direction valide et suit un plan d'actions cyber au moins une fois par an.
+        guidance: Compte rendu de comité, plan d'actions daté, budget associé.
+        weight: 2
+      - ref: GOV-03
+        text: Les risques cyber sont identifiés, évalués et revus régulièrement.
+        guidance: Registre des risques à jour, revu au moins annuellement.
+      - ref: GOV-04
+        text: Des politiques de sécurité écrites existent, sont approuvées et connues des salariés.
+        guidance: Politique générale, charte informatique, politique de mots de passe, etc.
+
+  - name: Inventaire et gestion des actifs
+    requirements:
+      - ref: ACT-01
+        text: Un inventaire à jour recense les postes, serveurs, équipements réseau et logiciels.
+        guidance: Outil d'inventaire ou tableur tenu à jour ; inclut les équipements nomades.
+        weight: 2
+      - ref: ACT-02
+        text: Les données et applications critiques pour l'activité sont identifiées.
+        guidance: ERP, CAO, données clients, plans, propriété intellectuelle.
+      - ref: ACT-03
+        text: Les comptes et services cloud utilisés par l'entreprise sont connus et maîtrisés.
+        guidance: Messagerie, stockage, outils SaaS, y compris ceux souscrits par les métiers.
+
+  - name: Gestion des identités et des accès
+    requirements:
+      - ref: ACC-01
+        text: L'authentification multifacteur est activée sur la messagerie, les accès distants et les comptes d'administration.
+        weight: 3
+      - ref: ACC-02
+        text: Les comptes d'administration sont distincts des comptes utilisateurs et réservés à l'administration.
+        weight: 2
+      - ref: ACC-03
+        text: Les arrivées, mobilités et départs déclenchent la création, la modification ou la suppression des accès.
+        guidance: Procédure écrite, revue des comptes au moins annuelle.
+      - ref: ACC-04
+        text: Une politique de mots de passe robustes est appliquée, avec un gestionnaire de mots de passe.
+
+  - name: Protection des postes et des serveurs
+    requirements:
+      - ref: SYS-01
+        text: Les mises à jour de sécurité des systèmes et logiciels sont appliquées rapidement et suivies.
+        weight: 3
+      - ref: SYS-02
+        text: Une protection contre les logiciels malveillants (antivirus ou EDR) est déployée et supervisée.
+        weight: 2
+      - ref: SYS-03
+        text: Les utilisateurs ne sont pas administrateurs de leur poste.
+      - ref: SYS-04
+        text: Les disques des ordinateurs portables sont chiffrés.
+
+  - name: Sécurité du réseau
+    requirements:
+      - ref: NET-01
+        text: Le réseau est protégé par un pare-feu administré, avec des règles revues.
+        weight: 2
+      - ref: NET-02
+        text: Le réseau est segmenté (bureautique, serveurs, invités, production).
+        weight: 2
+      - ref: NET-03
+        text: Les accès distants passent par un VPN ou une solution équivalente sécurisée.
+      - ref: NET-04
+        text: Le Wi-Fi est sécurisé (WPA2/WPA3 entreprise ou clé forte) et le Wi-Fi invité est isolé.
+
+  - name: Sauvegardes et continuité d'activité
+    requirements:
+      - ref: SAV-01
+        text: Les données et systèmes critiques sont sauvegardés régulièrement, avec au moins une copie hors ligne ou immuable.
+        guidance: Règle 3-2-1 ; une copie inaccessible depuis le réseau protège contre les rançongiciels.
+        weight: 3
+      - ref: SAV-02
+        text: Des tests de restauration sont réalisés et documentés.
+        weight: 2
+      - ref: SAV-03
+        text: Un plan de continuité ou de reprise après sinistre informatique existe et a été testé.
+
+  - name: Sensibilisation et facteur humain
+    requirements:
+      - ref: HUM-01
+        text: Les salariés sont sensibilisés à la cybersécurité au moins une fois par an.
+        weight: 2
+      - ref: HUM-02
+        text: Des exercices d'hameçonnage (phishing) sont organisés et suivis.
+      - ref: HUM-03
+        text: Les salariés savent à qui et comment signaler un incident ou un message suspect.
+
+  - name: Détection et gestion des incidents
+    requirements:
+      - ref: INC-01
+        text: Les journaux des systèmes importants sont conservés et consultables.
+      - ref: INC-02
+        text: Une procédure de gestion des incidents de sécurité existe, avec les contacts utiles (prestataire, assurance, CERT, ANSSI).
+        weight: 2
+      - ref: INC-03
+        text: Un exercice de crise cyber a été réalisé au cours des deux dernières années.
+
+  - name: Fournisseurs et sous-traitants
+    requirements:
+      - ref: FOU-01
+        text: Les prestataires informatiques et fournisseurs critiques sont identifiés.
+      - ref: FOU-02
+        text: Les contrats prévoient des clauses de sécurité et de confidentialité.
+      - ref: FOU-03
+        text: Les accès des prestataires (télémaintenance) sont contrôlés, limités et tracés.
+        weight: 2
+
+  - name: Systèmes industriels (OT)
+    requirements:
+      - ref: OT-01
+        text: Les équipements industriels (automates, IHM, postes de supervision) sont inventoriés.
+        guidance: Référence IEC 62443-2-1. Indiquer 0 si l'entreprise n'a pas de systèmes industriels.
+        weight: 2
+      - ref: OT-02
+        text: Le réseau industriel est séparé du réseau bureautique, avec des flux maîtrisés.
+        weight: 2
+      - ref: OT-03
+        text: Les télémaintenances des machines sont encadrées (activation à la demande, traçabilité).
+      - ref: OT-04
+        text: Les supports amovibles (clés USB) utilisés en production sont contrôlés.
+
+  - name: Conformité et protection des données
+    requirements:
+      - ref: CON-01
+        text: Le registre des traitements de données personnelles (RGPD) est tenu à jour.
+      - ref: CON-02
+        text: Les exigences cyber des clients (questionnaires, exigences contractuelles, CMMC, AirCyber) sont suivies.
+      - ref: CON-03
+        text: Le statut de l'entreprise au regard de NIS2 est connu.

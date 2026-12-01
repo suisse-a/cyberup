@@ -8,7 +8,7 @@ from django.utils.translation import gettext as _
 from django.views.decorators.http import require_POST
 
 from cyberup.audit.services import log
-from cyberup.core.decorators import org_view
+from cyberup.core.decorators import OrgRequest, org_view
 from cyberup.core.permissions import Perm, can_manage_member, has_perm, is_platform_consultant
 
 from . import services
@@ -31,15 +31,15 @@ def create_organization(request: HttpRequest) -> HttpResponse:
 
 
 @org_view(Perm.READ_POLICIES)
-def org_home(request: HttpRequest) -> HttpResponse:
-    if not has_perm(request.membership, Perm.VIEW_DASHBOARD):  # type: ignore[attr-defined]
+def org_home(request: OrgRequest) -> HttpResponse:
+    if not has_perm(request.membership, Perm.VIEW_DASHBOARD):
         return render(request, "organizations/employee_home.html")
     return render(request, "organizations/org_home.html")
 
 
 @org_view(Perm.MANAGE_ORGANIZATION)
-def org_settings(request: HttpRequest) -> HttpResponse:
-    org = request.organization  # type: ignore[attr-defined]
+def org_settings(request: OrgRequest) -> HttpResponse:
+    org = request.organization
     form = OrganizationForm(request.POST or None, instance=org)
     if request.method == "POST" and form.is_valid():
         form.save()
@@ -50,9 +50,9 @@ def org_settings(request: HttpRequest) -> HttpResponse:
 
 
 @org_view(Perm.MANAGE_MEMBERS)
-def members(request: HttpRequest) -> HttpResponse:
-    org = request.organization  # type: ignore[attr-defined]
-    actor = request.membership  # type: ignore[attr-defined]
+def members(request: OrgRequest) -> HttpResponse:
+    org = request.organization
+    actor = request.membership
     rows = [
         (m, can_manage_member(actor, m), RoleForm(actor_role=actor.role, initial={"role": m.role}))
         for m in Membership.objects.filter(organization=org)
@@ -75,8 +75,8 @@ def members(request: HttpRequest) -> HttpResponse:
 
 @require_POST
 @org_view(Perm.MANAGE_MEMBERS)
-def invite(request: HttpRequest) -> HttpResponse:
-    actor = request.membership  # type: ignore[attr-defined]
+def invite(request: OrgRequest) -> HttpResponse:
+    actor = request.membership
     form = InviteForm(request.POST, actor_role=actor.role)
     if form.is_valid():
         try:
@@ -91,17 +91,17 @@ def invite(request: HttpRequest) -> HttpResponse:
             messages.error(request, " ".join(error.messages))
     else:
         messages.error(request, _("Invitation impossible : vérifiez l'adresse et le rôle."))
-    return redirect("organizations:members", org_slug=request.organization.slug)  # type: ignore[attr-defined]
+    return redirect("organizations:members", org_slug=request.organization.slug)
 
 
-def _target(request: HttpRequest, pk: str) -> Membership:
-    return get_object_or_404(Membership, pk=pk, organization=request.organization)  # type: ignore[attr-defined]
+def _target(request: OrgRequest, pk: str) -> Membership:
+    return get_object_or_404(Membership, pk=pk, organization=request.organization)
 
 
 @require_POST
 @org_view(Perm.MANAGE_MEMBERS)
-def change_role(request: HttpRequest, pk: str) -> HttpResponse:
-    actor = request.membership  # type: ignore[attr-defined]
+def change_role(request: OrgRequest, pk: str) -> HttpResponse:
+    actor = request.membership
     form = RoleForm(request.POST, actor_role=actor.role)
     if not form.is_valid():
         raise PermissionDenied
@@ -112,37 +112,37 @@ def change_role(request: HttpRequest, pk: str) -> HttpResponse:
         request=request,
     )
     messages.success(request, _("Rôle modifié."))
-    return redirect("organizations:members", org_slug=request.organization.slug)  # type: ignore[attr-defined]
+    return redirect("organizations:members", org_slug=request.organization.slug)
 
 
 @require_POST
 @org_view(Perm.MANAGE_MEMBERS)
-def toggle_member(request: HttpRequest, pk: str) -> HttpResponse:
+def toggle_member(request: OrgRequest, pk: str) -> HttpResponse:
     target = _target(request, pk)
     services.set_member_active(
-        actor_membership=request.membership,  # type: ignore[attr-defined]
+        actor_membership=request.membership,
         target=target,
         active=not target.is_active,
         request=request,
     )
     messages.success(request, _("Accès mis à jour."))
-    return redirect("organizations:members", org_slug=request.organization.slug)  # type: ignore[attr-defined]
+    return redirect("organizations:members", org_slug=request.organization.slug)
 
 
 @require_POST
 @org_view(Perm.MANAGE_MEMBERS)
-def revoke_invitation(request: HttpRequest, pk: str) -> HttpResponse:
+def revoke_invitation(request: OrgRequest, pk: str) -> HttpResponse:
     invitation = get_object_or_404(
-        Invitation.objects.for_org(request.organization),  # type: ignore[attr-defined]
+        Invitation.objects.for_org(request.organization),
         pk=pk,
     )
     services.revoke_invitation(
-        actor_membership=request.membership,  # type: ignore[attr-defined]
+        actor_membership=request.membership,
         invitation=invitation,
         request=request,
     )
     messages.success(request, _("Invitation révoquée."))
-    return redirect("organizations:members", org_slug=request.organization.slug)  # type: ignore[attr-defined]
+    return redirect("organizations:members", org_slug=request.organization.slug)
 
 
 def accept_invitation(request: HttpRequest, token: str) -> HttpResponse:

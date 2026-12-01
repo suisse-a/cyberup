@@ -15,6 +15,7 @@ urlpatterns = [
     path("clients/nouveau/", org_views.create_organization, name="create_organization"),
     path("invitation/<str:token>/", org_views.accept_invitation, name="accept_invitation"),
     path(ORG_PREFIX, include("cyberup.organizations.urls")),
+    path(ORG_PREFIX + "evaluations/", include("cyberup.assessments.urls")),
     # Admin Django : réservé au consultant, sur une URL non devinable (voir ADMIN_URL).
     path(settings.ADMIN_URL, admin.site.urls),
 ]

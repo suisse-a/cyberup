@@ -1,0 +1,74 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ assessment.title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ assessment.title }}</h1>
+  <p class="muted">
+    {{ assessment.get_status_display }}
+    {% if assessment.validated_at %}
+      · {% translate "validée le" %} {{ assessment.validated_at|date:"d/m/Y" }} {% translate "par" %} {{ assessment.validated_by.email }}
+    {% endif %}
+  </p>
+  <section class="grid-stats">
+    <div class="stat">
+      <span>{% translate "Score global" %}</span>
+      <strong>
+        {% if assessment.score is not None %}
+          {{ assessment.score }} %
+        {% elif result.percent is not None %}
+          {{ result.percent }} %
+        {% else %}
+          —
+        {% endif %}
+      </strong>
+    </div>
+    <div class="stat">
+      <span>{% translate "Avancement" %}</span>
+      <strong>{{ result.answered }} / {{ result.total }}</strong>
+    </div>
+  </section>
+  <h2>{% translate "Résultats par thème" %}</h2>
+  <table>
+    <tbody>
+      {% for s in result.sections %}
+        <tr>
+          <td>{{ s.name }}</td>
+          <td>
+            {% if s.percent is not None %}
+              <progress value="{{ s.percent|floatformat:0 }}" max="100"></progress>
+            {% endif %}
+          </td>
+          <td>{% if s.percent is not None %}{{ s.percent }} %{% endif %}</td>
+          <td class="muted">
+            {% if s.gaps %}
+              {% blocktranslate count n=s.gaps|length %}{{ n }} écart{% plural %}{{ n }} écarts{% endblocktranslate %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Questionnaire" %}</h2>
+  <table>
+    <tbody>
+      {% regroup rows by 0.section as sections %}
+      {% for section in sections %}
+        <tr>
+          <th colspan="3">{{ section.grouper }}</th>
+        </tr>
+        {% for req, answer in section.list %}
+          {% include "assessments/_answer_row.html" %}
+        {% endfor %}
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if can_validate %}
+    <form method="post"
+          action="{% url 'assessments:validate' org_slug=request.organization.slug pk=assessment.pk %}">
+      {% csrf_token %}
+      <button type="submit">{% translate "Valider l'évaluation (fige le score)" %}</button>
+    </form>
+  {% endif %}
+{% endblock content %}
