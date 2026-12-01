@@ -10,7 +10,7 @@ from .permissions import Perm, has_perm
 if TYPE_CHECKING:
     from cyberup.organizations.models import Membership, Organization
 
-View = Callable[..., HttpResponse]
+View = Callable[..., Any]
 
 
 class OrgRequest(HttpRequest):

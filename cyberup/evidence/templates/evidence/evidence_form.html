@@ -1,0 +1,18 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Déposer une preuve" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Déposer une preuve" %}</h1>
+  {% if target %}
+    <p class="muted">{% translate "Rattachée à" %} : {{ target }}</p>
+  {% endif %}
+  <form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {% if link_param %}<input type="hidden" name="{{ link_param }}" value="{{ target.pk }}">{% endif %}
+    {{ form.as_div }}
+    <small class="muted">{% translate "PDF, images, documents Office ou OpenDocument, texte. 20 Mo maximum. Une preuve déposée ne peut plus être modifiée." %}</small>
+    <button type="submit">{% translate "Déposer" %}</button>
+  </form>
+{% endblock content %}

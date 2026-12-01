@@ -1,0 +1,62 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ policy.title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ policy.title }}</h1>
+  {% if published %}
+    <p class="muted">
+      {% translate "Version" %} {{ published.number }} · {% translate "publiée le" %} {{ published.published_at|date:"d/m/Y" }}
+      {% if published.approved_by %}
+        · {% translate "approuvée par" %} {{ published.approved_by.email }}
+      {% endif %}
+    </p>
+    <article>{{ published_html }}</article>
+    {% if acked %}
+      <p>✓ {% translate "Vous avez pris connaissance de cette version." %}</p>
+    {% else %}
+      <form method="post"
+            action="{% url 'policies:acknowledge' org_slug=request.organization.slug pk=policy.pk %}">
+        {% csrf_token %}
+        <button type="submit">{% translate "J'ai lu et je m'engage à respecter cette politique" %}</button>
+      </form>
+    {% endif %}
+  {% elif editor %}
+    <p class="muted">{% translate "Aucune version publiée pour l'instant." %}</p>
+  {% endif %}
+  {% if editor %}
+    <hr>
+    {% if pending %}
+      <h2>{% translate "Version" %} {{ pending.number }} · {{ pending.get_status_display }}</h2>
+      <article>{{ pending_html }}</article>
+      {% if pending.is_editable %}
+        <a href="{% url 'policies:edit' org_slug=request.organization.slug pk=policy.pk %}"
+           role="button"
+           class="secondary outline">{% translate "Modifier le brouillon" %}</a>
+      {% endif %}
+      {% if can_validate and pending.status == "draft" %}
+        <form method="post"
+              action="{% url 'policies:approve' org_slug=request.organization.slug pk=policy.pk %}"
+              class="inline-form">
+          {% csrf_token %}
+          <button type="submit">{% translate "Approuver" %}</button>
+        </form>
+      {% endif %}
+      {% if can_validate and pending.status == "approved" %}
+        <form method="post"
+              action="{% url 'policies:publish' org_slug=request.organization.slug pk=policy.pk %}"
+              class="inline-form">
+          {% csrf_token %}
+          <button type="submit" class="contrast">{% translate "Publier" %}</button>
+        </form>
+      {% endif %}
+    {% else %}
+      <form method="post"
+            action="{% url 'policies:new_version' org_slug=request.organization.slug pk=policy.pk %}">
+        {% csrf_token %}
+        <button type="submit" class="secondary outline">{% translate "Préparer une nouvelle version" %}</button>
+      </form>
+    {% endif %}
+  {% endif %}
+{% endblock content %}

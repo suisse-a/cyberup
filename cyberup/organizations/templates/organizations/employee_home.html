@@ -6,4 +6,6 @@
 {% block content %}
   <h1>{{ request.organization.name }}</h1>
   <p>{% translate "Retrouvez ici les politiques de sécurité de votre entreprise à lire et à accepter." %}</p>
+  <a href="{% url 'policies:list' org_slug=request.organization.slug %}"
+     role="button">{% translate "Voir les politiques" %}</a>
 {% endblock content %}

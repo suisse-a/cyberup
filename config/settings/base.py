@@ -43,6 +43,8 @@ INSTALLED_APPS = [
     "cyberup.assessments",
     "cyberup.risks",
     "cyberup.actions",
+    "cyberup.evidence",
+    "cyberup.policies",
 ]
 
 MIDDLEWARE = [
@@ -176,6 +178,32 @@ LOCALE_PATHS = [BASE_DIR / "locale"]
 STATIC_URL = "static/"
 STATICFILES_DIRS = [BASE_DIR / "static"]
 STATIC_ROOT = BASE_DIR / "staticfiles"
+
+# --- Fichiers déposés (preuves) : jamais servis directement, uniquement via Django ---
+MEDIA_ROOT = BASE_DIR / "media"
+EVIDENCE_MAX_SIZE = 20 * 1024 * 1024
+DATA_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+FILE_UPLOAD_MAX_MEMORY_SIZE = 2 * 1024 * 1024
+STORAGE_ENDPOINT = env("STORAGE_ENDPOINT", default="")
+if STORAGE_ENDPOINT:
+    # Production : stockage objet S3 compatible (OVHcloud / Scaleway), bucket privé.
+    STORAGES = {
+        "default": {
+            "BACKEND": "storages.backends.s3.S3Storage",
+            "OPTIONS": {
+                "endpoint_url": STORAGE_ENDPOINT,
+                "bucket_name": env("STORAGE_BUCKET"),
+                "access_key": env("STORAGE_ACCESS_KEY"),
+                "secret_key": env("STORAGE_SECRET_KEY"),
+                "region_name": env("STORAGE_REGION", default=None),
+                "default_acl": "private",
+                "querystring_auth": True,
+                "file_overwrite": False,
+                "object_parameters": {"ServerSideEncryption": "AES256"},
+            },
+        },
+        "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+    }
 
 # --- E-mails (format MAILERS de Django 6.1) ---
 _mail = env.email_url("EMAIL_URL")
