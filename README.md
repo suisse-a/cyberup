@@ -40,7 +40,7 @@ docker compose up -d
 
 # 3. Dépendances Python et hooks Git
 uv sync
-pre-commit install --hook-type pre-commit --hook-type pre-push
+pre-commit install --hook-type pre-commit --hook-type pre-push   # à partir de la tâche 0.3
 
 # 4. Schéma de la base (avec le compte propriétaire, voir ADR 0002)
 uv run python manage.py migrate --database=owner
@@ -49,10 +49,11 @@ uv run python manage.py migrate --database=owner
 uv run python manage.py runserver
 ```
 
-- Application : http://localhost:8000
+- Application : http://localhost:8000 (sonde de santé : `/sante/`)
 - E-mails envoyés en local (Mailpit) : http://localhost:8025
 
-> Les étapes 3 à 5 deviennent disponibles une fois la tâche 1 du plan de développement réalisée (initialisation du projet Django).
+> Un `migrate` sans `--database=owner` échoue avec « permission denied » : c'est voulu.
+> Le compte applicatif n'a pas le droit de modifier le schéma (ADR 0002).
 
 ## Commandes utiles
 
