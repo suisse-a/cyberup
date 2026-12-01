@@ -53,7 +53,6 @@
     <h2>{% translate "Nouvelle politique" %}</h2>
     <form method="post"
           action="{% url 'policies:create' org_slug=request.organization.slug %}">
-      {% csrf_token %}
       <label>
         {% translate "À partir d'un modèle CyberUp" %}
         <select name="template">
@@ -67,6 +66,7 @@
         {% translate "Titre (page blanche)" %}
         <input type="text" name="title" maxlength="200">
       </label>
+      {% csrf_token %}
       <button type="submit">{% translate "Créer" %}</button>
     </form>
   {% endif %}
