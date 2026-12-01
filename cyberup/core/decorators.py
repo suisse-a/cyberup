@@ -1,13 +1,23 @@
 from collections.abc import Callable
 from functools import wraps
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from django.core.exceptions import PermissionDenied
 from django.http import Http404, HttpRequest, HttpResponse
 
 from .permissions import Perm, has_perm
 
+if TYPE_CHECKING:
+    from cyberup.organizations.models import Membership, Organization
+
 View = Callable[..., HttpResponse]
+
+
+class OrgRequest(HttpRequest):
+    """Requête d'une vue ``org_view`` : client et appartenance garantis (pour le typage)."""
+
+    organization: Organization
+    membership: Membership
 
 
 def org_view(perm: Perm) -> Callable[[View], View]:

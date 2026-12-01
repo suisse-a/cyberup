@@ -1,0 +1,61 @@
+# Test NIS2 : exigences essentielles de la directive (UE) 2022/2555, version 1.
+# Formulation résumée par CyberUp à partir des articles 20, 21 et 23 de la directive.
+# À compléter par le référentiel national de l'ANSSI lorsqu'il sera stabilisé.
+code: nis2-essentiel
+version: "1"
+name: Test NIS2 (exigences essentielles)
+kind: regulation
+answer_type: yes_partial_no
+source: Directive (UE) 2022/2555, art. 20, 21 et 23
+license: Texte de l'Union européenne, résumé CyberUp
+description: >
+  Auto-évaluation rapide des principales obligations NIS2 : gouvernance,
+  mesures de gestion des risques et notification des incidents.
+
+sections:
+  - name: Gouvernance (art. 20)
+    requirements:
+      - ref: NIS2-20.1
+        text: La direction approuve les mesures de gestion des risques cyber et supervise leur mise en œuvre.
+        weight: 2
+      - ref: NIS2-20.2
+        text: Les membres de la direction suivent une formation à la cybersécurité.
+      - ref: NIS2-ENR
+        text: L'entité s'est enregistrée auprès de l'autorité nationale (ANSSI) si elle est concernée.
+
+  - name: Mesures de gestion des risques (art. 21)
+    requirements:
+      - ref: NIS2-21.a
+        text: Des politiques d'analyse des risques et de sécurité des systèmes d'information existent.
+        weight: 2
+      - ref: NIS2-21.b
+        text: Les incidents sont gérés (détection, traitement, retour d'expérience).
+        weight: 2
+      - ref: NIS2-21.c
+        text: La continuité des activités est assurée (sauvegardes, reprise, gestion de crise).
+        weight: 2
+      - ref: NIS2-21.d
+        text: La sécurité de la chaîne d'approvisionnement est prise en compte (fournisseurs, prestataires).
+      - ref: NIS2-21.e
+        text: La sécurité est intégrée à l'acquisition, au développement et à la maintenance des systèmes, y compris le traitement des vulnérabilités.
+      - ref: NIS2-21.f
+        text: L'efficacité des mesures de sécurité est évaluée (audits, indicateurs, revues).
+      - ref: NIS2-21.g
+        text: Des pratiques d'hygiène informatique de base et des formations à la cybersécurité sont en place.
+      - ref: NIS2-21.h
+        text: Des politiques d'usage de la cryptographie et du chiffrement sont définies.
+      - ref: NIS2-21.i
+        text: La sécurité des ressources humaines, le contrôle d'accès et la gestion des actifs sont organisés.
+      - ref: NIS2-21.j
+        text: L'authentification multifacteur et des communications sécurisées sont utilisées lorsque c'est approprié.
+        weight: 2
+
+  - name: Notification des incidents (art. 23)
+    requirements:
+      - ref: NIS2-23.1
+        text: L'entité sait détecter un incident important et le qualifier.
+      - ref: NIS2-23.2
+        text: Une procédure permet d'envoyer une alerte précoce sous 24 h, une notification sous 72 h et un rapport final sous un mois.
+        weight: 2
+      - ref: NIS2-23.3
+        text: Les destinataires des services sont informés, si nécessaire, des incidents et des mesures à prendre.

@@ -327,6 +327,7 @@ dependencies = [
     { name = "django-allauth", extra = ["mfa"] },
     { name = "django-environ" },
     { name = "psycopg", extra = ["binary"] },
+    { name = "pyyaml" },
 ]
 
 [package.dev-dependencies]
@@ -349,6 +350,7 @@ requires-dist = [
     { name = "django-allauth", extras = ["mfa"], specifier = ">=65.23.0" },
     { name = "django-environ", specifier = ">=0.14.0" },
     { name = "psycopg", extras = ["binary"], specifier = ">=3.3.9" },
+    { name = "pyyaml", specifier = ">=6.0.4" },
 ]
 
 [package.metadata.requires-dev]

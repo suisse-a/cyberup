@@ -1,0 +1,43 @@
+{% extends "org_base.html" %}
+{% load i18n org %}
+{% block title %}
+  {% translate "Évaluations" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Évaluations" %}</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Évaluation" %}</th>
+        <th>{% translate "Statut" %}</th>
+        <th>{% translate "Score" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in assessments %}
+        <tr>
+          <td>
+            <a href="{% url 'assessments:detail' org_slug=request.organization.slug pk=a.pk %}">{{ a.title }}</a>
+          </td>
+          <td>{{ a.get_status_display }}</td>
+          <td>{% if a.score is not None %}{{ a.score }} %{% endif %}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="3" class="muted">{% translate "Aucune évaluation pour l'instant." %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  {% if request.membership|can:"edit_records" %}
+    <h2>{% translate "Lancer une évaluation" %}</h2>
+    <form method="post"
+          action="{% url 'assessments:create' org_slug=request.organization.slug %}">
+      {% csrf_token %}
+      <select name="framework" required aria-label="{% translate 'Référentiel' %}">
+        {% for f in frameworks %}<option value="{{ f.pk }}">{{ f }}</option>{% endfor %}
+      </select>
+      <button type="submit">{% translate "Démarrer" %}</button>
+    </form>
+  {% endif %}
+{% endblock content %}
