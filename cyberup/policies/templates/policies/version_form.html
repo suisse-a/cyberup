@@ -1,0 +1,16 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ policy.title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ policy.title }} · {% translate "brouillon" %} v{{ version.number }}</h1>
+  <form method="post">
+    {% csrf_token %}
+    <label>
+      {% translate "Contenu (Markdown)" %}
+      <textarea name="body" rows="24">{{ version.body }}</textarea>
+    </label>
+    <button type="submit">{% translate "Enregistrer le brouillon" %}</button>
+  </form>
+{% endblock content %}

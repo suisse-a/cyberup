@@ -45,6 +45,7 @@ pre-commit install --hook-type pre-commit --hook-type pre-push
 # 4. Schéma de la base (avec le compte propriétaire, voir ADR 0002)
 uv run python manage.py migrate --database=owner
 uv run python manage.py load_frameworks      # référentiels de content/frameworks/
+uv run python manage.py load_policy_templates # modèles de politiques
 
 # 5. Lancer l'application
 uv run python manage.py runserver

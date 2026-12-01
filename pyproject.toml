@@ -7,6 +7,9 @@ dependencies = [
     "django>=6.1.3",
     "django-allauth[mfa]>=65.23.0",
     "django-environ>=0.14.0",
+    "django-storages[s3]>=1.14.6",
+    "markdown>=3.11.4",
+    "nh3>=0.3.8",
     "psycopg[binary]>=3.3.9",
     "pyyaml>=6.0.4",
 ]
@@ -23,6 +26,7 @@ dev = [
     "pytest-django>=4.14.0",
     "pytest-playwright>=0.10.0",
     "ruff>=0.17.6",
+    "types-markdown>=3.11.4.20261128",
 ]
 
 [tool.uv]
@@ -79,4 +83,4 @@ ignore = "H006,H021,H030"
 
 [[tool.mypy.overrides]]
 module = ["*.tests.*", "conftest"]
-disable_error_code = ["attr-defined", "union-attr", "arg-type"]
+disable_error_code = ["attr-defined", "union-attr", "arg-type", "operator"]

@@ -18,6 +18,8 @@ urlpatterns = [
     path(ORG_PREFIX + "evaluations/", include("cyberup.assessments.urls")),
     path(ORG_PREFIX + "risques/", include("cyberup.risks.urls")),
     path(ORG_PREFIX + "actions/", include("cyberup.actions.urls")),
+    path(ORG_PREFIX + "preuves/", include("cyberup.evidence.urls")),
+    path(ORG_PREFIX + "politiques/", include("cyberup.policies.urls")),
     # Admin Django : réservé au consultant, sur une URL non devinable (voir ADMIN_URL).
     path(settings.ADMIN_URL, admin.site.urls),
 ]
