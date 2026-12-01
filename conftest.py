@@ -48,3 +48,45 @@ def user(db):  # type: ignore[no-untyped-def]
 def logged_client(client, user):  # type: ignore[no-untyped-def]
     client.force_login(user)
     return client
+
+
+def make_org(name: str = "Client A", **fields):  # type: ignore[no-untyped-def]
+    from django.utils.text import slugify
+
+    from cyberup.core.tenancy import system_context
+    from cyberup.organizations.models import Organization
+
+    with system_context():
+        return Organization.objects.create(name=name, slug=slugify(name), **fields)
+
+
+def add_member(user, org, role: str = "contributeur", **fields):  # type: ignore[no-untyped-def]
+    from cyberup.core.tenancy import system_context
+    from cyberup.organizations.models import Membership
+
+    with system_context():
+        return Membership.objects.create(user=user, organization=org, role=role, **fields)
+
+
+@pytest.fixture
+def org_a(db):  # type: ignore[no-untyped-def]
+    return make_org("Client A")
+
+
+@pytest.fixture
+def org_b(db):  # type: ignore[no-untyped-def]
+    return make_org("Client B")
+
+
+@pytest.fixture
+def member_client(client, org_a):  # type: ignore[no-untyped-def]
+    """Fabrique : client HTTP connecté avec un rôle donné dans le client A."""
+
+    def _make(role: str = "contributeur", org=None):  # type: ignore[no-untyped-def]
+        user = make_user(f"{role}-{(org or org_a).slug}@exemple.fr")
+        add_member(user, org or org_a, role)
+        client.force_login(user)
+        client.user = user
+        return client
+
+    return _make

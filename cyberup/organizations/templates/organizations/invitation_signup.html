@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Créer mon compte" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% blocktranslate with org=invitation.organization.name %}Rejoindre l'espace {{ org }}{% endblocktranslate %}</h1>
+  <p class="muted">{{ invitation.email }} · {{ invitation.get_role_display }}</p>
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">{% translate "Créer mon compte" %}</button>
+  </form>
+  <p class="muted">
+    <small>{% translate "Vous configurerez ensuite la double authentification, obligatoire sur CyberUp." %}</small>
+  </p>
+{% endblock content %}

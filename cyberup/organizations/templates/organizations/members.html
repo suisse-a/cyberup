@@ -1,0 +1,92 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Membres" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Membres" %}</h1>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Personne" %}</th>
+        <th>{% translate "Rôle" %}</th>
+        <th>{% translate "Accès" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for m, can_manage, role_form in rows %}
+        <tr>
+          <td>
+            {{ m.user.full_name|default:m.user.email }}
+            <br>
+            <small class="muted">{{ m.user.email }}</small>
+          </td>
+          <td>
+            {% if can_manage %}
+              <form method="post"
+                    action="{% url 'organizations:change_role' org_slug=request.organization.slug pk=m.pk %}"
+                    class="inline-form">
+                {% csrf_token %}
+                {{ role_form.role }}
+                <button type="submit" class="secondary outline">{% translate "Modifier" %}</button>
+              </form>
+            {% else %}
+              {{ m.get_role_display }}
+            {% endif %}
+          </td>
+          <td>
+            {% if can_manage %}
+              <form method="post"
+                    action="{% url 'organizations:toggle_member' org_slug=request.organization.slug pk=m.pk %}"
+                    class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="secondary outline">
+                  {% if m.is_active %}
+                    {% translate "Retirer l'accès" %}
+                  {% else %}
+                    {% translate "Rétablir l'accès" %}
+                  {% endif %}
+                </button>
+              </form>
+            {% else %}
+              {% if m.is_active %}
+                {% translate "Actif" %}
+              {% else %}
+                {% translate "Désactivé" %}
+              {% endif %}
+            {% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Inviter une personne" %}</h2>
+  <form method="post"
+        action="{% url 'organizations:invite' org_slug=request.organization.slug %}">
+    {% csrf_token %}
+    {{ invite_form.as_div }}
+    <button type="submit">{% translate "Envoyer l'invitation" %}</button>
+  </form>
+  {% if invitations %}
+    <h2>{% translate "Invitations en attente" %}</h2>
+    <table>
+      <tbody>
+        {% for inv in invitations %}
+          <tr>
+            <td>{{ inv.email }}</td>
+            <td>{{ inv.get_role_display }}</td>
+            <td>{% translate "expire le" %} {{ inv.expires_at|date:"d/m/Y" }}</td>
+            <td>
+              <form method="post"
+                    action="{% url 'organizations:revoke_invitation' org_slug=request.organization.slug pk=inv.pk %}"
+                    class="inline-form">
+                {% csrf_token %}
+                <button type="submit" class="secondary outline">{% translate "Révoquer" %}</button>
+              </form>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+{% endblock content %}

@@ -1,8 +1,4 @@
-"""Modèles abstraits communs (ADR 0003).
-
-Le modèle « par client » (TenantModel, avec organization + RLS) arrive en phase 2,
-une fois le modèle Organization créé.
-"""
+"""Modèles abstraits communs (ADR 0002 et 0003)."""
 
 import uuid
 
@@ -33,6 +29,31 @@ class BaseModel(TimeStampedModel):
         blank=True,
         related_name="+",
     )
+
+    class Meta:
+        abstract = True
+
+
+class TenantQuerySet(models.QuerySet):
+    def for_org(self, organization: models.Model) -> TenantQuerySet:
+        return self.filter(organization=organization)
+
+
+class TenantModel(BaseModel):
+    """Toute donnée métier d'un client.
+
+    Règles : 1) toujours filtrer avec ``.for_org(request.organization)`` dans les vues ;
+    2) la migration qui crée la table doit appeler ``core.rls.enable_tenant_rls``.
+    """
+
+    organization = models.ForeignKey(
+        "organizations.Organization",
+        verbose_name=_("client"),
+        on_delete=models.PROTECT,
+        related_name="+",
+    )
+
+    objects = TenantQuerySet.as_manager()
 
     class Meta:
         abstract = True

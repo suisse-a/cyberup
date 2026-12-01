@@ -1,0 +1,10 @@
+{% load i18n %}{% autoescape off %}{% blocktranslate with org=organization.name %}Bonjour,
+
+Vous êtes invité(e) à rejoindre l'espace « {{ org }} » sur la plateforme CyberUp, avec le rôle : {{ role }}.
+
+Pour accepter, ouvrez ce lien (valable 7 jours) :
+{{ url }}
+
+Si vous n'attendiez pas cette invitation, ignorez simplement ce message.
+
+L'équipe CyberUp{% endblocktranslate %}{% endautoescape %}

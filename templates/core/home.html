@@ -1,9 +1,35 @@
 {% extends "base.html" %}
 {% load i18n %}
 {% block title %}
-  {% translate "Accueil" %}
+  {% translate "Mes espaces" %}
 {% endblock title %}
 {% block content %}
-  <h1>{% translate "Bienvenue" %}</h1>
-  <p>{% translate "Votre espace de gouvernance cyber et conformité." %}</p>
+  <h1>{% translate "Mes espaces clients" %}</h1>
+  {% if is_consultant %}
+    <p>
+      <a href="{% url 'create_organization' %}" role="button">{% translate "Créer un client" %}</a>
+    </p>
+  {% endif %}
+  {% if memberships %}
+    <table>
+      <thead>
+        <tr>
+          <th>{% translate "Client" %}</th>
+          <th>{% translate "Mon rôle" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in memberships %}
+          <tr>
+            <td>
+              <a href="{% url 'organizations:home' org_slug=m.organization.slug %}">{{ m.organization.name }}</a>
+            </td>
+            <td>{{ m.get_role_display }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="muted">{% translate "Vous n'avez encore accès à aucun espace client." %}</p>
+  {% endif %}
 {% endblock content %}
