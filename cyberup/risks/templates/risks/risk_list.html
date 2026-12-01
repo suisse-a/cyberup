@@ -1,0 +1,77 @@
+{% extends "org_base.html" %}
+{% load i18n org %}
+{% block title %}
+  {% translate "Registre des risques" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Registre des risques" %}</h1>
+  {% if request.membership|can:"edit_records" %}
+    <p>
+      <a href="{% url 'risks:create' org_slug=request.organization.slug %}"
+         role="button">{% translate "Nouveau risque" %}</a>
+    </p>
+  {% endif %}
+  <h2>{% translate "Matrice (risques bruts)" %}</h2>
+  <table class="matrix">
+    <thead>
+      <tr>
+        <th>{% translate "Gravité \\ Vraisemblance" %}</th>
+        {% for value, label in likelihoods %}<th>{{ value }}</th>{% endfor %}
+      </tr>
+    </thead>
+    <tbody>
+      {% for row in matrix %}
+        <tr>
+          <th>{{ row.label }}</th>
+          {% for cell in row.cells %}
+            <td class="level-{{ cell.level }}">{% if cell.count %}{{ cell.count }}{% endif %}</td>
+          {% endfor %}
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <h2>{% translate "Risques" %}</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Risque" %}</th>
+        <th>{% translate "Niveau brut" %}</th>
+        <th>{% translate "Niveau résiduel" %}</th>
+        <th>{% translate "Traitement" %}</th>
+        <th>{% translate "Statut" %}</th>
+        <th>{% translate "Propriétaire" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in risks %}
+        <tr>
+          <td>
+            <a href="{% url 'risks:detail' org_slug=request.organization.slug pk=r.pk %}">{{ r.title }}</a>
+            <br>
+            <small class="muted">{{ r.get_category_display }}</small>
+          </td>
+          <td>
+            <span class="badge level-{{ r.level }}">{{ r.score }} · {{ r.level_label }}</span>
+          </td>
+          <td>
+            {% if r.residual_level %}<span class="badge level-{{ r.residual_level }}">{{ r.residual_level_label }}</span>{% endif %}
+          </td>
+          <td>{{ r.get_treatment_display }}</td>
+          <td>{{ r.get_status_display }}</td>
+          <td>{{ r.owner.email|default:"—" }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="6" class="muted">{% translate "Aucun risque enregistré." %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+  <p>
+    {% if show_archived %}
+      <a href="?">{% translate "Masquer les risques archivés" %}</a>
+    {% else %}
+      <a href="?archives=1">{% translate "Afficher les risques archivés" %}</a>
+    {% endif %}
+  </p>
+{% endblock content %}

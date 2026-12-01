@@ -1,0 +1,24 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ page_title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ page_title }}</h1>
+  {% if risk %}
+    <p class="muted">{% translate "Liée au risque" %} : {{ risk.title }}</p>
+  {% endif %}
+  {% if answer %}
+    <p class="muted">{% translate "Issue de l'écart" %} : {{ answer.requirement.ref }}</p>
+  {% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {% if risk %}<input type="hidden" name="risque" value="{{ risk.pk }}">{% endif %}
+    {% if answer %}<input type="hidden" name="ecart" value="{{ answer.pk }}">{% endif %}
+    {{ form.as_div }}
+    <button type="submit">{% translate "Enregistrer" %}</button>
+    <a href="{% url 'actions:list' org_slug=request.organization.slug %}"
+       role="button"
+       class="secondary outline">{% translate "Annuler" %}</a>
+  </form>
+{% endblock content %}

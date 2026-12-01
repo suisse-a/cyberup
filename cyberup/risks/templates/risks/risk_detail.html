@@ -1,0 +1,79 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ risk.title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ risk.title }}</h1>
+  <p>
+    <span class="badge level-{{ risk.level }}">{% translate "Brut" %} : {{ risk.score }} · {{ risk.level_label }}</span>
+    {% if risk.residual_level %}
+      <span class="badge level-{{ risk.residual_level }}">{% translate "Résiduel" %} : {{ risk.residual_level_label }}</span>
+    {% endif %}
+    · {{ risk.get_status_display }}
+  </p>
+  <dl>
+    <dt>{% translate "Catégorie" %}</dt>
+    <dd>
+      {{ risk.get_category_display }}
+    </dd>
+    <dt>{% translate "Description" %}</dt>
+    <dd>
+      {{ risk.description|default:"—"|linebreaksbr }}
+    </dd>
+    <dt>{% translate "Menace" %}</dt>
+    <dd>
+      {{ risk.threat|default:"—" }}
+    </dd>
+    <dt>{% translate "Périmètre" %}</dt>
+    <dd>
+      {{ risk.scope|default:"—" }}
+    </dd>
+    <dt>{% translate "Traitement" %}</dt>
+    <dd>
+      {{ risk.get_treatment_display }}
+      {% if risk.accepted_at %}
+        · {% translate "accepté le" %} {{ risk.accepted_at|date:"d/m/Y" }} {% translate "par" %} {{ risk.accepted_by.email }}
+      {% endif %}
+    </dd>
+    <dt>{% translate "Propriétaire" %}</dt>
+    <dd>
+      {{ risk.owner.email|default:"—" }}
+    </dd>
+    <dt>{% translate "Prochaine revue" %}</dt>
+    <dd>
+      {{ risk.review_date|date:"d/m/Y"|default:"—" }}
+    </dd>
+  </dl>
+  <h2>{% translate "Actions liées" %}</h2>
+  <ul>
+    {% for a in actions %}
+      <li>{{ a.title }} · {{ a.get_status_display }}</li>
+    {% empty %}
+      <li class="muted">{% translate "Aucune action." %}</li>
+    {% endfor %}
+  </ul>
+  {% if can_edit %}
+    <p>
+      <a href="{% url 'actions:create' org_slug=request.organization.slug %}?risque={{ risk.pk }}"
+         role="button">{% translate "Ajouter une action" %}</a>
+      <a href="{% url 'risks:edit' org_slug=request.organization.slug pk=risk.pk %}"
+         role="button"
+         class="secondary outline">{% translate "Modifier" %}</a>
+    </p>
+    <form method="post"
+          action="{% url 'risks:archive' org_slug=request.organization.slug pk=risk.pk %}"
+          class="inline-form">
+      {% csrf_token %}
+      <button type="submit" class="secondary outline">{% translate "Archiver" %}</button>
+    </form>
+  {% endif %}
+  {% if can_validate and risk.status != "accepted" %}
+    <form method="post"
+          action="{% url 'risks:accept' org_slug=request.organization.slug pk=risk.pk %}"
+          class="inline-form">
+      {% csrf_token %}
+      <button type="submit" class="contrast">{% translate "Accepter le risque" %}</button>
+    </form>
+  {% endif %}
+{% endblock content %}

@@ -1,0 +1,40 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Plan d'actions" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Plan d'actions" %}</h1>
+  <p>
+    {% if can_edit %}
+      <a href="{% url 'actions:create' org_slug=request.organization.slug %}"
+         role="button">{% translate "Nouvelle action" %}</a>
+    {% endif %}
+    {% if show == "ouvertes" %}
+      <a href="?statut=toutes">{% translate "Voir toutes les actions" %}</a>
+    {% else %}
+      <a href="?statut=ouvertes">{% translate "Voir les actions ouvertes" %}</a>
+    {% endif %}
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Action" %}</th>
+        <th>{% translate "Priorité" %}</th>
+        <th>{% translate "Responsable" %}</th>
+        <th>{% translate "Échéance" %}</th>
+        <th>{% translate "Statut" %}</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for a in actions %}
+        {% include "actions/_action_row.html" %}
+      {% empty %}
+        <tr>
+          <td colspan="6" class="muted">{% translate "Aucune action." %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock content %}

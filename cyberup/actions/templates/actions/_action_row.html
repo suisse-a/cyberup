@@ -1,0 +1,39 @@
+{% load i18n %}
+<tr id="action-{{ a.pk }}">
+  <td>
+    {{ a.title }}
+    {% if a.is_overdue %}
+      <span class="badge level-4">{% translate "En retard" %}</span>
+    {% endif %}
+  </td>
+  <td>{{ a.get_priority_display }}</td>
+  <td>{{ a.owner.email|default:"—" }}</td>
+  <td>{{ a.due_date|date:"d/m/Y"|default:"—" }}</td>
+  <td>
+    {% if can_edit %}
+      <form method="post"
+            action="{% url 'actions:status' org_slug=request.organization.slug pk=a.pk %}"
+            hx-post="{% url 'actions:status' org_slug=request.organization.slug pk=a.pk %}"
+            hx-trigger="change"
+            hx-target="#action-{{ a.pk }}"
+            hx-swap="outerHTML">
+        {% csrf_token %}
+        <select name="status" aria-label="{% translate 'Statut' %}">
+          {% for value, label in statuses %}
+            <option value="{{ value }}" {% if a.status == value %}selected{% endif %}>{{ label }}</option>
+          {% endfor %}
+        </select>
+        <noscript>
+          <button type="submit">OK</button>
+        </noscript>
+      </form>
+    {% else %}
+      {{ a.get_status_display }}
+    {% endif %}
+  </td>
+  <td>
+    {% if can_edit %}
+      <a href="{% url 'actions:edit' org_slug=request.organization.slug pk=a.pk %}">{% translate "Modifier" %}</a>
+    {% endif %}
+  </td>
+</tr>
