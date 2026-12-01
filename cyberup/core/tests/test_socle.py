@@ -41,3 +41,14 @@ def test_mail_de_test_en_memoire() -> None:
 
     mail.send_mail("Sujet", "Corps", "a@exemple.fr", ["b@exemple.fr"])
     assert len(mail.outbox) == 1
+
+
+@pytest.mark.django_db
+def test_page_404_avec_gabarit_de_base_et_nonce(client: Client, settings) -> None:
+    settings.DEBUG = False
+    response = client.get("/page-inexistante/")
+    assert response.status_code == 404
+    html = response.content.decode()
+    assert "htmx-2.0.11.min.js" in html
+    nonce = html.split('nonce="')[1].split('"')[0]
+    assert f"'nonce-{nonce}'" in response.headers["Content-Security-Policy"]

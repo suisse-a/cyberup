@@ -1,0 +1,90 @@
+/* Ajustements CyberUp par-dessus Pico CSS. Pas de style en ligne (CSP). */
+:root {
+  --pico-font-size: 100%;
+}
+
+.site-header nav {
+  border-bottom: 1px solid var(--pico-muted-border-color);
+  margin-bottom: 1.5rem;
+}
+
+.brand {
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.messages {
+  list-style: none;
+  padding: 0;
+}
+
+.messages li {
+  padding: 0.75rem 1rem;
+  border-radius: var(--pico-border-radius);
+  margin-bottom: 0.5rem;
+  background: var(--pico-card-background-color);
+  border-left: 4px solid var(--pico-primary);
+}
+
+.messages li.error {
+  border-left-color: #c62828;
+}
+
+.messages li.success {
+  border-left-color: #2e7d32;
+}
+
+.muted {
+  color: var(--pico-muted-color);
+}
+
+.badge {
+  display: inline-block;
+  padding: 0.1rem 0.5rem;
+  border-radius: 1rem;
+  font-size: 0.8em;
+  background: var(--pico-secondary-background);
+  color: var(--pico-secondary-inverse);
+}
+
+.level-1 { background: #2e7d32; color: #fff; }
+.level-2 { background: #f9a825; color: #000; }
+.level-3 { background: #ef6c00; color: #fff; }
+.level-4 { background: #c62828; color: #fff; }
+
+.grid-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+
+.stat {
+  padding: 1rem;
+  border-radius: var(--pico-border-radius);
+  background: var(--pico-card-background-color);
+  box-shadow: var(--pico-card-box-shadow);
+}
+
+.stat strong {
+  display: block;
+  font-size: 1.8rem;
+}
+
+table.matrix td {
+  text-align: center;
+  width: 4rem;
+}
+
+.inline-form {
+  display: inline;
+}
+
+.htmx-indicator {
+  opacity: 0;
+  transition: opacity 200ms ease-in;
+}
+
+.htmx-request .htmx-indicator,
+.htmx-request.htmx-indicator {
+  opacity: 1;
+}

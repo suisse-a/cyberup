@@ -1,0 +1,49 @@
+{% load static i18n %}
+<!DOCTYPE html>
+{% get_current_language as LANGUAGE_CODE %}
+<html lang="{{ LANGUAGE_CODE }}" data-theme="light">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="htmx-config"
+          content='{"includeIndicatorStyles": false, "allowEval": false, "allowScriptTags": false, "selfRequestsOnly": true}'>
+    <title>
+      {% block title %}
+      {% endblock title %}
+    · CyberUp</title>
+    <link rel="stylesheet" href="{% static 'vendor/pico-2.1.1.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/app.css' %}">
+    <script src="{% static 'vendor/htmx-2.0.11.min.js' %}"
+            nonce="{{ csp_nonce }}"
+            defer></script>
+  </head>
+  <body hx-headers='{"X-CSRFToken": "{{ csrf_token }}"}'>
+    <header class="site-header container">
+      <nav>
+        <ul>
+          <li>
+            <a class="brand" href="/">CyberUp</a>
+          </li>
+          {% block nav %}
+          {% endblock nav %}
+        </ul>
+        <ul>
+          {% block user_menu %}
+          {% endblock user_menu %}
+        </ul>
+      </nav>
+    </header>
+    <main class="container">
+      {% if messages %}
+        <ul class="messages">
+          {% for message in messages %}<li class="{{ message.tags }}">{{ message }}</li>{% endfor %}
+        </ul>
+      {% endif %}
+      {% block content %}
+      {% endblock content %}
+    </main>
+    <footer class="container muted">
+      <small>CyberUp · {% translate "Hébergé en France" %}</small>
+    </footer>
+  </body>
+</html>

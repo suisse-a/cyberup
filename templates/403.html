@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Accès" %}
+{% endblock title %}
+{% block content %}
+  <h1>403 · {% translate "Accès" %}</h1>
+  <p>
+    <a href="/">{% translate "Retour à l'accueil" %}</a>
+  </p>
+{% endblock content %}
