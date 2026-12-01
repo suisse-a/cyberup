@@ -56,7 +56,7 @@
       {% regroup rows by 0.section as sections %}
       {% for section in sections %}
         <tr>
-          <th colspan="3">{{ section.grouper }}</th>
+          <th colspan="4">{{ section.grouper }}</th>
         </tr>
         {% for req, answer in section.list %}
           {% include "assessments/_answer_row.html" %}

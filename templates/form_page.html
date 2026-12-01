@@ -1,0 +1,17 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ page_title }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ page_title }}</h1>
+  {% if intro %}<p class="muted">{{ intro }}</p>{% endif %}
+  <form method="post">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <button type="submit">{% translate "Enregistrer" %}</button>
+    {% if cancel_url %}
+      <a href="{{ cancel_url }}" role="button" class="secondary outline">{% translate "Annuler" %}</a>
+    {% endif %}
+  </form>
+{% endblock content %}

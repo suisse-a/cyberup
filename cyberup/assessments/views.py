@@ -69,6 +69,7 @@ def assessment_detail(request: OrgRequest, pk: str) -> HttpResponse:
             "rows": _rows(assessment),
             "result": scoring.compute(assessment),
             "can_edit": can_edit,
+            "can_create_action": has_perm(request.membership, Perm.EDIT_RECORDS),
             "can_validate": assessment.is_editable and has_perm(request.membership, Perm.VALIDATE),
         },
     )
@@ -102,6 +103,7 @@ def answer_save(request: OrgRequest, pk: str, req_pk: str) -> HttpResponse:
                 "req": requirement,
                 "answer": answer,
                 "can_edit": True,
+                "can_create_action": True,
                 "saved": True,
             },
         )
