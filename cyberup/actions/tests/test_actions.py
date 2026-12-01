@@ -33,7 +33,8 @@ def test_creation_depuis_un_ecart(member_client, org_a, tmp_path) -> None:  # ty
     path.parent.mkdir()
     path.write_text(
         "code: f\nversion: '1'\nname: F\nkind: maturity\nanswer_type: scale_0_5\n"
-        "sections:\n  - name: S\n    requirements:\n      - {ref: S1, text: Sauvegardes hors ligne}\n"
+        "sections:\n  - name: S\n    requirements:\n"
+        "      - {ref: S1, text: Sauvegardes hors ligne}\n"
     )
     framework, _ = load_file(path)
     with system_context():
