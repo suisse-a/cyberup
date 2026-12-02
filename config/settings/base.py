@@ -20,6 +20,8 @@ SECRET_KEY_FALLBACKS = env.list("DJANGO_SECRET_KEY_FALLBACKS", default=[])
 ALLOWED_HOSTS = env.list("DJANGO_ALLOWED_HOSTS")
 SITE_URL = env("SITE_URL")
 ADMIN_URL = env("ADMIN_URL", default="gestion-interne/")
+# Contact de signalement des vulnérabilités (security.txt, SECURITY.md)
+SECURITY_CONTACT = env("SECURITY_CONTACT", default="mailto:suisse.anthony31@gmail.com")
 
 DEBUG = False
 
@@ -47,6 +49,7 @@ INSTALLED_APPS = [
     "cyberup.policies",
     "cyberup.privacy",
     "cyberup.reporting",
+    "cyberup.imports",
 ]
 
 MIDDLEWARE = [

@@ -11,7 +11,7 @@ Merci de **ne pas** ouvrir de ticket public.
 - Engagements : accusé de réception sous **3 jours ouvrés**, première analyse sous **10 jours ouvrés**, information du déclarant jusqu'à la correction.
 - Les tests doivent rester raisonnables : pas d'accès aux données d'autres clients au-delà de la preuve de concept, pas de déni de service, pas d'ingénierie sociale.
 
-Un fichier `/.well-known/security.txt` (RFC 9116) sera publié avec ces informations.
+Le fichier `/.well-known/security.txt` (RFC 9116) publie ces informations.
 
 ## Versions supportées
 

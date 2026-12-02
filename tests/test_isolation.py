@@ -15,6 +15,7 @@ from conftest import add_member, make_user
 PUBLIC_OR_GLOBAL = {
     "",
     "sante/",
+    ".well-known/security.txt",
     "clients/nouveau/",
     "invitation/<str:token>/",
 }
