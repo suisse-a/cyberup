@@ -1,0 +1,73 @@
+# CyberUp en production (VPS en France) OU en pilote sur le poste du consultant.
+# Lancement : voir docs/exploitation.md. Les valeurs viennent de deploy/prod/.env.
+#
+# Seul Caddy est exposé. L'application et PostgreSQL restent sur le réseau interne.
+
+name: cyberup
+
+services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-cyberup}
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ${POSTGRES_SUPERUSER_PASSWORD:?à définir}
+      POSTGRES_OWNER_PASSWORD: ${POSTGRES_OWNER_PASSWORD:?à définir}
+      POSTGRES_APP_PASSWORD: ${POSTGRES_APP_PASSWORD:?à définir}
+    volumes:
+      - pgdata:/var/lib/postgresql
+      - ./initdb:/docker-entrypoint-initdb.d:ro
+    networks: [interne]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 3s
+      retries: 10
+
+  app:
+    image: cyberup:${CYBERUP_VERSION:?à définir (ex. v0.1.0)}
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: config.settings.prod
+      DATABASE_URL: postgres://cyberup_app:${POSTGRES_APP_PASSWORD}@db:5432/${POSTGRES_DB:-cyberup}
+      DATABASE_MIGRATE_URL: postgres://cyberup_owner:${POSTGRES_OWNER_PASSWORD}@db:5432/${POSTGRES_DB:-cyberup}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - static:/app/staticfiles
+      - media:/app/media          # preuves et rapports si aucun stockage S3 n'est configuré
+    networks: [interne]
+    read_only: true
+    tmpfs: [/tmp]
+    security_opt: ["no-new-privileges:true"]
+    cap_drop: [ALL]
+
+  caddy:
+    image: caddy:2.11
+    restart: unless-stopped
+    environment:
+      CYBERUP_DOMAIN: ${CYBERUP_DOMAIN:?à définir (domaine, ou localhost pour le pilote)}
+      ACME_EMAIL: ${ACME_EMAIL:-}
+    ports:
+      - "${CADDY_BIND:-0.0.0.0}:80:80"
+      - "${CADDY_BIND:-0.0.0.0}:443:443"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on: [app]
+    networks: [interne]
+
+networks:
+  interne:
+
+volumes:
+  pgdata:
+  static:
+  media:
+  caddy_data:
+  caddy_config:
