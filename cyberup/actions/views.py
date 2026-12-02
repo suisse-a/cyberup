@@ -8,6 +8,7 @@ from django.views.decorators.http import require_POST
 from cyberup.assessments.models import Answer
 from cyberup.core.decorators import OrgRequest, org_view
 from cyberup.core.permissions import Perm, has_perm
+from cyberup.privacy.models import ProcessingActivity
 from cyberup.risks.models import Risk
 
 from . import services
@@ -41,7 +42,7 @@ def action_list(request: OrgRequest) -> HttpResponse:
 def action_create(request: OrgRequest) -> HttpResponse:
     """Création libre, ou depuis un risque (?risque=) ou un écart de questionnaire (?ecart=)."""
     org = request.organization
-    risk = answer = None
+    risk = answer = processing = None
     initial: dict[str, str] = {}
     params = request.GET if request.method == "GET" else request.POST
     try:
@@ -54,19 +55,35 @@ def action_create(request: OrgRequest) -> HttpResponse:
             )
             initial["title"] = answer.requirement.text[:200]
             initial["description"] = f"{answer.requirement.ref} · {answer.requirement.section}"
+        if params.get("traitement"):
+            processing = get_object_or_404(
+                ProcessingActivity.objects.for_org(org), pk=params["traitement"]
+            )
+            initial["title"] = _("RGPD : %(t)s") % {"t": processing.name}
     except (ValueError, ValidationError) as error:  # identifiant mal formé
         raise Http404 from error
     form = ActionForm(request.POST or None, organization=org, initial=initial)
     if request.method == "POST" and form.is_valid():
         services.save_action(
-            form=form, membership=request.membership, request=request, risk=risk, answer=answer
+            form=form,
+            membership=request.membership,
+            request=request,
+            risk=risk,
+            answer=answer,
+            processing=processing,
         )
         messages.success(request, _("Action ajoutée au plan d'actions."))
         return redirect("actions:list", org_slug=org.slug)
     return render(
         request,
         "actions/action_form.html",
-        {"form": form, "page_title": _("Nouvelle action"), "risk": risk, "answer": answer},
+        {
+            "form": form,
+            "page_title": _("Nouvelle action"),
+            "risk": risk,
+            "answer": answer,
+            "processing": processing,
+        },
     )
 
 

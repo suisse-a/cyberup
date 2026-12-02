@@ -11,10 +11,14 @@
   {% if answer %}
     <p class="muted">{% translate "Issue de l'écart" %} : {{ answer.requirement.ref }}</p>
   {% endif %}
+  {% if processing %}
+    <p class="muted">{% translate "Liée au traitement" %} : {{ processing.name }}</p>
+  {% endif %}
   <form method="post">
     {% csrf_token %}
     {% if risk %}<input type="hidden" name="risque" value="{{ risk.pk }}">{% endif %}
     {% if answer %}<input type="hidden" name="ecart" value="{{ answer.pk }}">{% endif %}
+    {% if processing %}<input type="hidden" name="traitement" value="{{ processing.pk }}">{% endif %}
     {{ form.as_div }}
     <button type="submit">{% translate "Enregistrer" %}</button>
     <a href="{% url 'actions:list' org_slug=request.organization.slug %}"

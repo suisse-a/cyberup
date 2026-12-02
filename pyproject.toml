@@ -12,6 +12,7 @@ dependencies = [
     "nh3>=0.3.8",
     "psycopg[binary]>=3.3.9",
     "pyyaml>=6.0.4",
+    "weasyprint>=70.0",
 ]
 
 [dependency-groups]

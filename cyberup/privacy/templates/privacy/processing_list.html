@@ -1,0 +1,51 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Registre RGPD" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Registre des traitements (RGPD)" %}</h1>
+  <p>
+    {% if can_edit %}
+      <a href="{% url 'privacy:create' org_slug=request.organization.slug %}"
+         role="button">{% translate "Nouveau traitement" %}</a>
+    {% endif %}
+    <a href="{% url 'privacy:export' org_slug=request.organization.slug %}"
+       role="button"
+       class="secondary outline">{% translate "Exporter (CSV)" %}</a>
+  </p>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Traitement" %}</th>
+        <th>{% translate "Base légale" %}</th>
+        <th>{% translate "Conservation" %}</th>
+        <th>{% translate "AIPD" %}</th>
+        <th>{% translate "Statut" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in items %}
+        <tr>
+          <td>
+            <a href="{% url 'privacy:detail' org_slug=request.organization.slug pk=p.pk %}">{{ p.name }}</a>
+            {% if p.sensitive_data %}
+              <span class="badge level-3">{% translate "Sensibles" %}</span>
+            {% endif %}
+            {% if p.transfers_outside_eu %}
+              <span class="badge level-2">{% translate "Hors UE" %}</span>
+            {% endif %}
+          </td>
+          <td>{{ p.get_legal_basis_display }}</td>
+          <td>{{ p.retention }}</td>
+          <td>{{ p.get_dpia_display }}</td>
+          <td>{{ p.get_status_display }}</td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="5" class="muted">{% translate "Aucun traitement enregistré." %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock content %}

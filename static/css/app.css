@@ -88,3 +88,21 @@ table.matrix td {
 .htmx-request.htmx-indicator {
   opacity: 1;
 }
+
+.stat {
+  margin-bottom: 0;
+}
+
+.stat header {
+  margin-bottom: 0.5rem;
+}
+
+.stat .value {
+  font-size: 2rem;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.alert-text {
+  color: #c62828;
+}

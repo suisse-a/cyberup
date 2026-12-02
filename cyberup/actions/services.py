@@ -5,7 +5,7 @@ from django.utils import timezone
 
 from cyberup.audit.services import log
 
-from .models import Action, ActionAnswer, ActionRisk
+from .models import Action, ActionAnswer, ActionProcessing, ActionRisk
 
 
 def _sync_completion(action: Action) -> None:
@@ -23,6 +23,7 @@ def save_action(
     request: Any = None,
     risk: Any = None,
     answer: Any = None,
+    processing: Any = None,
 ) -> Action:
     action: Action = form.save(commit=False)
     created = action._state.adding
@@ -36,6 +37,10 @@ def save_action(
         ActionRisk.objects.get_or_create(organization=org, action=action, risk=risk)
     if answer is not None:
         ActionAnswer.objects.get_or_create(organization=org, action=action, answer=answer)
+    if processing is not None:
+        ActionProcessing.objects.get_or_create(
+            organization=org, action=action, processing=processing
+        )
     log(
         "action.creation" if created else "action.modification",
         request=request,

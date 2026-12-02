@@ -72,3 +72,17 @@ class ActionAnswer(TenantModel):
         constraints = [
             models.UniqueConstraint(fields=["action", "answer"], name="uniq_action_answer")
         ]
+
+
+class ActionProcessing(TenantModel):
+    """Action issue du registre RGPD."""
+
+    action = models.ForeignKey(Action, on_delete=models.PROTECT, related_name="processing_links")
+    processing = models.ForeignKey(
+        "privacy.ProcessingActivity", on_delete=models.PROTECT, related_name="action_links"
+    )
+
+    class Meta:
+        constraints = [
+            models.UniqueConstraint(fields=["action", "processing"], name="uniq_action_processing")
+        ]
