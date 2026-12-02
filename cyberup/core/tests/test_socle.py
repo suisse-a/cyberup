@@ -52,3 +52,12 @@ def test_page_404_avec_gabarit_de_base_et_nonce(client: Client, settings) -> Non
     assert "htmx-2.0.11.min.js" in html
     nonce = html.split('nonce="')[1].split('"')[0]
     assert f"'nonce-{nonce}'" in response.headers["Content-Security-Policy"]
+
+
+@pytest.mark.django_db
+def test_security_txt(client) -> None:  # type: ignore[no-untyped-def]
+    response = client.get("/.well-known/security.txt")
+    body = response.content.decode()
+    assert response.status_code == 200
+    assert response["Content-Type"].startswith("text/plain")
+    assert "Contact: mailto:" in body and "Expires: " in body and body.endswith("\n")
