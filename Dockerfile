@@ -20,8 +20,9 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 # --- Image finale ---
 FROM base AS runtime
-# Bibliothèques système de WeasyPrint (rapport PDF) et polices.
+# Correctifs de sécurité de la distribution, puis bibliothèques de WeasyPrint et polices.
 RUN apt-get update \
+    && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
@@ -30,7 +31,8 @@ RUN apt-get update \
 
 COPY --from=build /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH" \
-    DJANGO_SETTINGS_MODULE=config.settings.prod
+    DJANGO_SETTINGS_MODULE=config.settings.prod \
+    XDG_CACHE_HOME=/tmp/cache
 
 WORKDIR /app
 COPY --chown=root:root . .
