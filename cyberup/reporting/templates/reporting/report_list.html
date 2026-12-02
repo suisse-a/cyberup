@@ -1,0 +1,42 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {% translate "Rapports" %}
+{% endblock title %}
+{% block content %}
+  <h1>{% translate "Rapports PDF" %}</h1>
+  <p class="muted">
+    {% translate "Chaque rapport est figé et archivé avec son empreinte SHA-256 : il reste consultable tel qu'il a été remis." %}
+  </p>
+  <form method="post"
+        action="{% url 'reporting:create' org_slug=request.organization.slug %}">
+    {% csrf_token %}
+    <button type="submit">{% translate "Générer un rapport maintenant" %}</button>
+  </form>
+  <table>
+    <thead>
+      <tr>
+        <th>{% translate "Rapport" %}</th>
+        <th>{% translate "Généré le" %}</th>
+        <th>{% translate "Empreinte SHA-256" %}</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in reports %}
+        <tr>
+          <td>
+            <a href="{% url 'reporting:download' org_slug=request.organization.slug pk=r.pk %}">{{ r.title }}</a>
+          </td>
+          <td>{{ r.created_at|date:"d/m/Y H:i" }}</td>
+          <td>
+            <small><code>{{ r.sha256 }}</code></small>
+          </td>
+        </tr>
+      {% empty %}
+        <tr>
+          <td colspan="3" class="muted">{% translate "Aucun rapport généré." %}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endblock content %}

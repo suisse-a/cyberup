@@ -1,5 +1,5 @@
 {% extends "org_base.html" %}
-{% load i18n %}
+{% load i18n org %}
 {% block title %}
   {{ request.organization.name }}
 {% endblock title %}
@@ -8,4 +8,132 @@
   <p class="muted">
     {% translate "Votre rôle" %} : {{ request.membership.get_role_display }} · {% translate "Statut NIS2" %} : {{ request.organization.get_nis2_status_display }}
   </p>
+  {% with i=indicators slug=request.organization.slug %}
+    <section class="grid-stats">
+      <article class="stat">
+        <header>
+          {% translate "Maturité cyber" %}
+        </header>
+        {% if i.maturity %}
+          <div class="value">{{ i.maturity.score|floatformat:0 }} %</div>
+          <small class="muted">{{ i.maturity.framework }}, {{ i.maturity.date }}</small>
+        {% else %}
+          <div class="value">–</div>
+          <small class="muted">{% translate "Aucune évaluation validée" %}</small>
+        {% endif %}
+      </article>
+      <article class="stat">
+        <header>
+          {% translate "Conformité réglementaire" %}
+        </header>
+        {% if i.regulation %}
+          <div class="value">{{ i.regulation.score|floatformat:0 }} %</div>
+          <small class="muted">{{ i.regulation.framework }}, {{ i.regulation.date }}</small>
+        {% else %}
+          <div class="value">–</div>
+          <small class="muted">{% translate "Aucune évaluation validée" %}</small>
+        {% endif %}
+      </article>
+      <article class="stat">
+        <header>
+          <a href="{% url 'risks:list' org_slug=slug %}">{% translate "Risques élevés ou critiques" %}</a>
+        </header>
+        <div class="value">{{ i.risks.high }}</div>
+        <small class="muted">{% blocktranslate with n=i.risks.live %}sur {{ n }} risques suivis{% endblocktranslate %}
+          {% if i.risks.review_overdue %}
+            · <span class="alert-text">{% blocktranslate with n=i.risks.review_overdue %}{{ n }} revue(s) en retard{% endblocktranslate %}</span>
+          {% endif %}
+        </small>
+      </article>
+      <article class="stat">
+        <header>
+          <a href="{% url 'actions:list' org_slug=slug %}">{% translate "Plan d'actions" %}</a>
+        </header>
+        <div class="value">{{ i.actions.open }}</div>
+        <small class="muted">{% translate "actions ouvertes" %}
+          {% if i.actions.overdue %}
+            · <span class="alert-text">{% blocktranslate with n=i.actions.overdue %}{{ n }} en retard{% endblocktranslate %}</span>
+          {% endif %}
+          {% if i.actions.completion is not None %}· {{ i.actions.completion }} % {% translate "réalisé" %}{% endif %}
+        </small>
+      </article>
+      <article class="stat">
+        <header>
+          <a href="{% url 'policies:list' org_slug=slug %}">{% translate "Politiques publiées" %}</a>
+        </header>
+        <div class="value">{{ i.policies.published }}</div>
+        <small class="muted">
+          {% if i.policies.ack_rate is not None %}
+            {% blocktranslate with n=i.policies.ack_rate %}{{ n }} % de prises de connaissance{% endblocktranslate %}
+          {% else %}
+            {% translate "Aucune politique publiée" %}
+          {% endif %}
+        </small>
+      </article>
+      <article class="stat">
+        <header>
+          <a href="{% url 'privacy:list' org_slug=slug %}">{% translate "Registre RGPD" %}</a>
+        </header>
+        <div class="value">{{ i.privacy.processings }}</div>
+        <small class="muted">{% translate "traitements" %}
+          {% if i.privacy.to_complete %}· {{ i.privacy.to_complete }} {% translate "à compléter" %}{% endif %}
+          {% if i.privacy.dpia_pending %}
+            · <span class="alert-text">{% blocktranslate with n=i.privacy.dpia_pending %}{{ n }} AIPD requise(s){% endblocktranslate %}</span>
+          {% endif %}
+        </small>
+      </article>
+      <article class="stat">
+        <header>
+          <a href="{% url 'evidence:list' org_slug=slug %}">{% translate "Preuves" %}</a>
+        </header>
+        <div class="value">{{ i.evidence.active }}</div>
+        <small class="muted">
+          {% if i.evidence.expired %}
+            <span class="alert-text">{% blocktranslate with n=i.evidence.expired %}{{ n }} expirée(s){% endblocktranslate %}</span>
+          {% endif %}
+          {% if i.evidence.expiring %}
+            {% blocktranslate with n=i.evidence.expiring %}{{ n }} à renouveler sous 30 jours{% endblocktranslate %}
+          {% endif %}
+        </small>
+      </article>
+    </section>
+  {% endwith %}
+  {% if history %}
+    <h2>{% translate "Évolution mensuelle" %}</h2>
+    <table>
+      <thead>
+        <tr>
+          <th>{% translate "Mois" %}</th>
+          <th>{% translate "Maturité" %}</th>
+          <th>{% translate "Risques élevés" %}</th>
+          <th>{% translate "Actions ouvertes" %}</th>
+          <th>{% translate "Actions en retard" %}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in history %}
+          <tr>
+            <td>{{ s.period|date:"F Y" }}</td>
+            <td>
+              {% if s.data.maturity %}
+                {{ s.data.maturity.score|floatformat:0 }} %
+              {% else %}
+                –
+              {% endif %}
+            </td>
+            <td>{{ s.data.risks.high }}</td>
+            <td>{{ s.data.actions.open }}</td>
+            <td>{{ s.data.actions.overdue }}</td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% endif %}
+  {% if request.membership|can:"export_report" %}
+    <p>
+      <a href="{% url 'reporting:list' org_slug=request.organization.slug %}"
+         role="button"
+         class="secondary outline">{% translate "Rapports PDF" %}</a>
+    </p>
+  {% endif %}
 {% endblock content %}

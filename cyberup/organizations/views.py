@@ -34,7 +34,18 @@ def create_organization(request: HttpRequest) -> HttpResponse:
 def org_home(request: OrgRequest) -> HttpResponse:
     if not has_perm(request.membership, Perm.VIEW_DASHBOARD):
         return render(request, "organizations/employee_home.html")
-    return render(request, "organizations/org_home.html")
+    from cyberup.reporting.indicators import compute
+    from cyberup.reporting.models import IndicatorSnapshot
+
+    org = request.organization
+    return render(
+        request,
+        "organizations/org_home.html",
+        {
+            "indicators": compute(org),
+            "history": IndicatorSnapshot.objects.for_org(org).order_by("-period")[:12],
+        },
+    )
 
 
 @org_view(Perm.MANAGE_ORGANIZATION)

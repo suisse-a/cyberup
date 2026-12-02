@@ -1,0 +1,73 @@
+{% extends "org_base.html" %}
+{% load i18n %}
+{% block title %}
+  {{ item.name }}
+{% endblock title %}
+{% block content %}
+  <h1>{{ item.name }}</h1>
+  <p class="muted">{{ item.get_role_display }} · {{ item.get_status_display }}</p>
+  <dl>
+    <dt>{% translate "Finalités" %}</dt>
+    <dd>
+      {{ item.purpose|linebreaksbr }}
+    </dd>
+    <dt>{% translate "Base légale" %}</dt>
+    <dd>
+      {{ item.get_legal_basis_display }}
+    </dd>
+    <dt>{% translate "Personnes concernées" %}</dt>
+    <dd>
+      {{ item.data_subjects|linebreaksbr }}
+    </dd>
+    <dt>{% translate "Catégories de données" %}</dt>
+    <dd>
+      {{ item.data_categories|linebreaksbr }}
+      {% if item.sensitive_data %}· <strong>{% translate "dont données sensibles" %}</strong>{% endif %}
+    </dd>
+    <dt>{% translate "Destinataires" %}</dt>
+    <dd>
+      {{ item.recipients|default:"—"|linebreaksbr }}
+    </dd>
+    <dt>{% translate "Transferts hors UE" %}</dt>
+    <dd>
+      {% if item.transfers_outside_eu %}
+        {% translate "Oui" %} · {{ item.transfer_safeguards }}
+      {% else %}
+        {% translate "Non" %}
+      {% endif %}
+    </dd>
+    <dt>{% translate "Conservation" %}</dt>
+    <dd>
+      {{ item.retention }}
+    </dd>
+    <dt>{% translate "Mesures de sécurité" %}</dt>
+    <dd>
+      {{ item.security_measures|default:"—"|linebreaksbr }}
+    </dd>
+    <dt>{% translate "AIPD" %}</dt>
+    <dd>
+      {{ item.get_dpia_display }}
+    </dd>
+  </dl>
+  <h2>{% translate "Actions liées" %}</h2>
+  <ul>
+    {% for a in actions %}
+      <li>{{ a.title }} · {{ a.get_status_display }}</li>
+    {% empty %}
+      <li class="muted">{% translate "Aucune action." %}</li>
+    {% endfor %}
+  </ul>
+  {% if can_edit %}
+    <a href="{% url 'actions:create' org_slug=request.organization.slug %}?traitement={{ item.pk }}"
+       role="button">{% translate "Ajouter une action" %}</a>
+    <a href="{% url 'privacy:edit' org_slug=request.organization.slug pk=item.pk %}"
+       role="button"
+       class="secondary outline">{% translate "Modifier" %}</a>
+    <form method="post"
+          action="{% url 'privacy:archive' org_slug=request.organization.slug pk=item.pk %}"
+          class="inline-form">
+      {% csrf_token %}
+      <button type="submit" class="secondary outline">{% translate "Archiver" %}</button>
+    </form>
+  {% endif %}
+{% endblock content %}

@@ -9,6 +9,41 @@
       <a href="{% url 'organizations:home' org_slug=request.organization.slug %}">{% translate "Tableau de bord" %}</a>
     </li>
   {% endif %}
+  {% if request.membership|can:"view_records" %}
+    <li>
+      <a href="{% url 'assessments:list' org_slug=request.organization.slug %}">{% translate "Évaluations" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"view_records" %}
+    <li>
+      <a href="{% url 'risks:list' org_slug=request.organization.slug %}">{% translate "Risques" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"view_records" %}
+    <li>
+      <a href="{% url 'actions:list' org_slug=request.organization.slug %}">{% translate "Plan d'actions" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"view_records" %}
+    <li>
+      <a href="{% url 'privacy:list' org_slug=request.organization.slug %}">{% translate "Registre RGPD" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"view_records" %}
+    <li>
+      <a href="{% url 'evidence:list' org_slug=request.organization.slug %}">{% translate "Preuves" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"read_policies" %}
+    <li>
+      <a href="{% url 'policies:list' org_slug=request.organization.slug %}">{% translate "Politiques" %}</a>
+    </li>
+  {% endif %}
+  {% if request.membership|can:"export_report" %}
+    <li>
+      <a href="{% url 'reporting:list' org_slug=request.organization.slug %}">{% translate "Rapports" %}</a>
+    </li>
+  {% endif %}
   {% block org_nav %}
   {% endblock org_nav %}
   {% if request.membership|can:"manage_members" %}
