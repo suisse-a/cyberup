@@ -20,14 +20,16 @@ RUN uv sync --frozen --no-dev --no-install-project
 
 # --- Image finale ---
 FROM base AS runtime
-# Correctifs de sécurité de la distribution, puis bibliothèques de WeasyPrint et polices.
+# Correctifs de sécurité de la distribution, bibliothèques de WeasyPrint et polices.
+# pip (et ses dépendances embarquées) est inutile à l'exécution : il est retiré de l'image.
 RUN apt-get update \
     && apt-get upgrade -y --no-install-recommends \
     && apt-get install -y --no-install-recommends \
        libpango-1.0-0 libpangoft2-1.0-0 libharfbuzz-subset0 fonts-dejavu-core \
     && rm -rf /var/lib/apt/lists/* \
     && groupadd --system --gid 1000 cyberup \
-    && useradd --system --uid 1000 --gid cyberup --home /app --shell /usr/sbin/nologin cyberup
+    && useradd --system --uid 1000 --gid cyberup --home /app --shell /usr/sbin/nologin cyberup \
+    && python -m pip uninstall -y pip
 
 COPY --from=build /opt/venv /opt/venv
 ENV PATH="/opt/venv/bin:$PATH" \
