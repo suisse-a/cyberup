@@ -47,6 +47,7 @@ INSTALLED_APPS = [
     "cyberup.policies",
     "cyberup.privacy",
     "cyberup.reporting",
+    "cyberup.imports",
 ]
 
 MIDDLEWARE = [
