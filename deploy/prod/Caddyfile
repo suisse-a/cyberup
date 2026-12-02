@@ -1,0 +1,36 @@
+# Caddy : HTTPS automatique (Let's Encrypt pour un vrai domaine,
+# autorité locale pour « localhost » en pilote sur le poste du consultant).
+{
+	email {$ACME_EMAIL}
+}
+
+{$CYBERUP_DOMAIN} {
+	encode zstd gzip
+
+	# Fichiers statiques (CSS, JS) servis directement. Les preuves ne le sont JAMAIS :
+	# elles passent toujours par Django, qui vérifie les droits.
+	handle_path /static/* {
+		root * /srv/static
+		header Cache-Control "public, max-age=86400"
+		file_server
+	}
+
+	handle {
+		request_body {
+			max_size 25MB
+		}
+		reverse_proxy app:8000
+	}
+
+	header {
+		-Server
+		X-Content-Type-Options nosniff
+		Referrer-Policy same-origin
+		Permissions-Policy "camera=(), microphone=(), geolocation=()"
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
